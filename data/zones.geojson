@@ -1,0 +1,27 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-1",
+        "name": "ДЕМО: проспект Рудаки (центр) — заменить данными с neru.tj"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[68.7795, 38.5735], [68.7800, 38.5800], [68.7810, 38.5870]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "demo-2",
+        "name": "ДЕМО: площадь — заменить данными с neru.tj"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[68.7720, 38.5770], [68.7760, 38.5770], [68.7760, 38.5800], [68.7720, 38.5800], [68.7720, 38.5770]]]
+      }
+    }
+  ]
+}
