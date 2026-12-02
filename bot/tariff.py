@@ -1,13 +1,15 @@
-"""Подсчёт стоимости парковки.
+"""Подсчёт стоимости парковки по правилам neru.tj.
 
-Правила (см. README, раздел «Правила тарифа»):
-- платно только в часы работы зоны (по данным neru.tj у всех зон 07:00–22:00),
-  ночью бесплатно;
-- первые FREE_MINUTES минут платного времени бесплатны, но только на
-  «уникальном» месте: если в этот день машина уже стояла в радиусе
-  SAME_SPOT_METERS от этой точки, бесплатных минут нет;
-- дальше цена зоны (3 сомони) за каждый начатый час;
-- кошелька в Неру нет: сумму за день нужно оплатить до PAY_DEADLINE_HOUR (23:00).
+- платно только в часы работы зоны (у всех зон 07:00–22:00), ночью бесплатно;
+- первые FREE_MINUTES минут с момента въезда бесплатны (время найти место или
+  уехать, если мест нет). Если машину поставили вне платных часов, бесплатных
+  минут нет: оплата начинается с открытия зоны (07:00);
+- дальше цена зоны (3 сомони) за каждый час; неполный час — как полный;
+- кошелька в Неру нет: сумму за день нужно оплатить до PAY_DEADLINE_HOUR (23:00);
+  оплата на меньшую сумму = штраф;
+- REQUIRE_UNIQUE_SPOT: если включить, повторная парковка в радиусе
+  SAME_SPOT_METERS в тот же день идёт без бесплатных минут. В официальных
+  правилах этого нет, поэтому по умолчанию выключено.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ OPENS_MIN = 7 * 60  # 07:00
 CLOSES_MIN = 22 * 60  # 22:00
 PAY_DEADLINE_HOUR = 23  # до 23:00 нужно оплатить сумму за день
 SAME_SPOT_METERS = 50
+REQUIRE_UNIQUE_SPOT = False
 
 
 @dataclass(frozen=True)
@@ -66,6 +69,8 @@ def pay_deadline(d: date) -> datetime:
 
 
 def is_unique_spot(spot: Spot, earlier_spots_today: list[Spot]) -> bool:
+    if not REQUIRE_UNIQUE_SPOT:
+        return True
     return all(distance_m(spot, s) > SAME_SPOT_METERS for s in earlier_spots_today)
 
 
@@ -79,10 +84,15 @@ def first_paid_moment(start: datetime, rate: Rate = DEFAULT_RATE) -> datetime:
     return start
 
 
+def gets_free_minutes(start: datetime, unique: bool, rate: Rate = DEFAULT_RATE) -> bool:
+    """Бесплатные минуты — только если машину поставили в платные часы."""
+    return unique and first_paid_moment(start, rate) == start
+
+
 def free_until(start: datetime, unique: bool, rate: Rate = DEFAULT_RATE) -> datetime | None:
-    if not unique:
+    if not gets_free_minutes(start, unique, rate):
         return None
-    return first_paid_moment(start, rate) + timedelta(minutes=FREE_MINUTES)
+    return start + timedelta(minutes=FREE_MINUTES)
 
 
 @dataclass
@@ -95,7 +105,7 @@ class SessionCost:
 def session_cost(start: datetime, end: datetime, unique: bool, rate: Rate = DEFAULT_RATE) -> SessionCost:
     per_day: dict = {}
     paid_total = 0
-    free_left = FREE_MINUTES if unique else 0
+    free_left = FREE_MINUTES if gets_free_minutes(start, unique, rate) else 0
     d = start.date()
     while d <= end.date():
         opens, closes = rate.window(d)
@@ -108,5 +118,6 @@ def session_cost(start: datetime, end: datetime, unique: bool, rate: Rate = DEFA
             billable = minutes - used_free
             if billable > 0:
                 per_day[d] = math.ceil(billable / 60) * rate.price_per_hour
+            free_left = 0  # бесплатные минуты идут подряд с въезда и на утро не переносятся
         d += timedelta(days=1)
     return SessionCost(sum(per_day.values()), per_day, int(paid_total))

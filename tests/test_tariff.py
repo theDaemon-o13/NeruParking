@@ -48,12 +48,30 @@ def test_overnight_split_by_days():
     assert c.per_day == {t(0).date(): 3, t(0, d=2).date(): 3}
 
 
-def test_free_until_when_parked_at_night():
-    assert tariff.free_until(t(23), True) == t(7, 10, d=2)
-    assert tariff.free_until(t(5), True) == t(7, 10)
+def test_30_minutes_is_full_hour():
+    # из ответа neru.tj: менее 60 минут — как полный час
+    assert cost(t(10), t(10, 40)) == 3
 
 
-def test_unique_spot_radius():
+def test_no_free_minutes_when_parked_at_night():
+    assert tariff.free_until(t(23), True) is None
+    assert tariff.free_until(t(5), True) is None
+    # поставил в 06:55, уехал в 07:05: 5 платных минут без бесплатных → 3
+    assert cost(t(6, 55), t(7, 5)) == 3
+
+
+def test_free_minutes_do_not_carry_to_morning():
+    # 21:55 → 5 бесплатных минут до 22:00, утром 07:00–07:05 уже платно
+    assert cost(t(21, 55), t(7, 5, d=2)) == 3
+
+
+def test_repeat_parking_gets_free_minutes_by_default():
+    a = Spot(38.58, 68.78)
+    assert tariff.is_unique_spot(a, [a])  # REQUIRE_UNIQUE_SPOT = False
+
+
+def test_unique_spot_radius(monkeypatch):
+    monkeypatch.setattr(tariff, "REQUIRE_UNIQUE_SPOT", True)
     a = Spot(38.5800, 68.7800)
     near = Spot(38.5802, 68.7801)  # ~25 м
     far = Spot(38.5850, 68.7800)  # ~550 м

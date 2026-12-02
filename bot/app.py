@@ -96,13 +96,18 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
         f"🅿️ Платная зона: <b>{escape(zone.name)}</b>",
         f"Начало: {hm(ts)}. Платно {rate.hours_text()}, {rate.price_per_hour} сомони за каждый начатый час.",
     ]
+    free_end = tariff.free_until(ts, unique, rate)
     if paid_from > ts:
-        lines.append(f"🌙 Сейчас бесплатно, платное время начнётся в {hm(paid_from)}.")
-    if unique:
-        lines.append(f"Первые {tariff.FREE_MINUTES} мин платного времени бесплатны — до <b>{hm(tariff.free_until(ts, True, rate))}</b>.")
+        lines.append(
+            f"🌙 Сейчас бесплатно. Оплата начнётся в <b>{hm(paid_from)}</b> — "
+            f"без бесплатных минут (они действуют только при въезде в платные часы)."
+        )
+    elif free_end:
+        lines.append(f"Первые {tariff.FREE_MINUTES} мин бесплатны — до <b>{hm(free_end)}</b>.")
     else:
         lines.append("⚠️ На этом месте вы сегодня уже стояли — бесплатных минут нет.")
-    lines.append(f"Кошелька в Неру нет: сумму за день оплатите до {tariff.PAY_DEADLINE_HOUR}:00.")
+    lines.append("Неполный час оплачивается как полный.")
+    lines.append(f"Кошелька в Неру нет: сумму за день оплатите до {tariff.PAY_DEADLINE_HOUR}:00 (неоплата или оплата меньшей суммы — штраф).")
     lines.append(f"<a href='{map_link(lat, lon)}'>Место на карте</a>")
     await bot.send_message(chat_id, "\n".join(lines))
 
