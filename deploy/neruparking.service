@@ -1,0 +1,16 @@
+[Unit]
+Description=NeruParking Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=neruparking
+WorkingDirectory=/opt/neruparking
+ExecStart=/opt/neruparking/.venv/bin/python -m bot.app
+Restart=always
+RestartSec=5
+# Настройки (BOT_TOKEN и т.д.) бот читает из /opt/neruparking/.env
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,7052 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "2",
+    "number": "3001",
+    "name": "№3001 — кӯч. Ғ.Валаматзода, назди бинои МИҲД н.Шоҳмансур",
+    "address": "кӯч. Ғ.Валаматзода, назди бинои МИҲД н.Шоҳмансур",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 2
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79445957776456,
+      38.56238425857862
+     ],
+     [
+      68.79461130641968,
+      38.56116224414577
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "3",
+    "number": "3002",
+    "name": "№3002 — кӯч. Ғ.Валаматзода, рӯ ба рӯи Суди н. Шоҳмансур",
+    "address": "кӯч. Ғ.Валаматзода, рӯ ба рӯи Суди н. Шоҳмансур",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 26,
+    "places_disabled": 2
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79461071727061,
+      38.56101173199781
+     ],
+     [
+      68.79475877791693,
+      38.559599931769
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "4",
+    "number": "3003",
+    "name": "№3003 — кӯчаи Валаматзода (Ёкут-2000)",
+    "address": "кӯчаи Валаматзода (Ёкут-2000)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 2
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79479000893595,
+      38.559483993298564
+     ],
+     [
+      68.79500202217096,
+      38.55800601200089
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "5",
+    "number": "3004",
+    "name": "№3004 — кӯчаи Назаршоев (бозори ЖД)",
+    "address": "кӯчаи Назаршоев (бозори ЖД)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 2
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79624873108652,
+      38.55788741384132
+     ],
+     [
+      68.79895239778787,
+      38.55813071537751
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "55",
+    "number": "3031(1)",
+    "name": "№3031(1) — кучаи Хусрав Деҳлавӣ (Мактаби №65)",
+    "address": "кучаи Хусрав Деҳлавӣ (Мактаби №65)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.8003,
+      38.56547
+     ],
+     [
+      68.80189,
+      38.56546
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "56",
+    "number": "3018",
+    "name": "№3018 — хиёбони Рудакӣ, 24 (Меҳмонхонаи Вахш)",
+    "address": "хиёбони Рудакӣ, 24 (Меҳмонхонаи Вахш)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 9,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79422,
+      38.56744
+     ],
+     [
+      68.79454,
+      38.56766
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "57",
+    "number": "3019",
+    "name": "№3019 — кучаи Нисор Муҳаммад 4",
+    "address": "кучаи Нисор Муҳаммад 4",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79491,
+      38.56768
+     ],
+     [
+      68.7972,
+      38.56768
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "13",
+    "number": "3012",
+    "name": "№3012 — кӯч. Лохути (Олами Китоб, мағ. Гелос)",
+    "address": "кӯч. Лохути (Олами Китоб, мағ. Гелос)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79995107510634,
+      38.563468664224644
+     ],
+     [
+      68.79993590224062,
+      38.56413897359058
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "15",
+    "number": "3013",
+    "name": "№3013 — кӯч. Айни (Ватан)",
+    "address": "кӯч. Айни (Ватан)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7974542765206,
+      38.5630329757599
+     ],
+     [
+      68.79605832966831,
+      38.562990820307476
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "36",
+    "number": "3014",
+    "name": "№3014 — кӯч. М.Турсунзода (Куруши Кабир)",
+    "address": "кӯч. М.Турсунзода (Куруши Кабир)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 34,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79388,
+      38.57004
+     ],
+     [
+      68.79389,
+      38.56881
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "50",
+    "number": "3044",
+    "name": "№3044 — кӯчаи Хусрав Деҳлавӣ, САҲШ-и н. Шоҳмансур",
+    "address": "кӯчаи Хусрав Деҳлавӣ, САҲШ-и н. Шоҳмансур",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 45,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79748,
+      38.56559
+     ],
+     [
+      68.79956,
+      38.56559
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "67",
+    "number": "3015",
+    "name": "№3015 — 1-ум гузаргоҳи кӯчаи Мирзо Турсунзода (Ресторан Читир Уста)",
+    "address": "1-ум гузаргоҳи кӯчаи Мирзо Турсунзода (Ресторан Читир Уста)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79363,
+      38.56872
+     ],
+     [
+      68.79367,
+      38.57008
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "69",
+    "number": "3026",
+    "name": "№3026 — кӯчаи Беҳзод 1, (кафе Хонаи ош ва гӯшт)",
+    "address": "кӯчаи Беҳзод 1, (кафе Хонаи ош ва гӯшт)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79675,
+      38.56988
+     ],
+     [
+      68.79732,
+      38.57024
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "70",
+    "number": "3041",
+    "name": "№3041 — кӯчаи Беҳзод 8, (Ресторан Тифлис)",
+    "address": "кӯчаи Беҳзод 8, (Ресторан Тифлис)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 9,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79658,
+      38.56995
+     ],
+     [
+      68.79746,
+      38.57054
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "72",
+    "number": "3040",
+    "name": "№3040 — кӯчаи Мирзо Турсунзода (назди боғи Алишер Навоӣ)",
+    "address": "кӯчаи Мирзо Турсунзода (назди боғи Алишер Навоӣ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 35,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79818,
+      38.57037
+     ],
+     [
+      68.79929,
+      38.56935
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "73",
+    "number": "3043",
+    "name": "№3043 — кӯчаи Беҳзод 14, (Дорухонаи Санта рус)",
+    "address": "кӯчаи Беҳзод 14, (Дорухонаи Санта рус)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79797,
+      38.57091
+     ],
+     [
+      68.79862,
+      38.57135
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "75",
+    "number": "3038",
+    "name": "№3038 — кӯчаи Лоҳутӣ (назди боғи Алишер Навоӣ)",
+    "address": "кӯчаи Лоҳутӣ (назди боғи Алишер Навоӣ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 68,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79985,
+      38.57154
+     ],
+     [
+      68.7998,
+      38.56939
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "76",
+    "number": "3074",
+    "name": "№3074 — кӯчаи Мирзо Турсунзода (Ресторани Султанбей)",
+    "address": "кӯчаи Мирзо Турсунзода (Ресторани Султанбей)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79623,
+      38.57192
+     ],
+     [
+      68.79723,
+      38.57095
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "81",
+    "number": "3034",
+    "name": "№3034 — кӯчаи Пӯлодӣ 25 (Мағозаи сохтумони KNAUF)",
+    "address": "кӯчаи Пӯлодӣ 25 (Мағозаи сохтумони KNAUF)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79603,
+      38.57252
+     ],
+     [
+      68.79674,
+      38.57299
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "82",
+    "number": "3036",
+    "name": "№3036 — кӯчаи Пӯлодӣ (Нетс Солюшенс)",
+    "address": "кӯчаи Пӯлодӣ (Нетс Солюшенс)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79717,
+      38.57325
+     ],
+     [
+      68.79859,
+      38.57423
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "83",
+    "number": "3035",
+    "name": "№3035 — кӯчаи Пӯлодӣ (Ресторан Привал охотник)",
+    "address": "кӯчаи Пӯлодӣ (Ресторан Привал охотник)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79702,
+      38.5734
+     ],
+     [
+      68.79817,
+      38.57416
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "85",
+    "number": "3059",
+    "name": "№3059 — кӯчаи Пушкина 1 (ру ба руи Фабрикаи дузандаги \"Гулистони Душанбе\")",
+    "address": "кӯчаи Пушкина 1 (ру ба руи Фабрикаи дузандаги \"Гулистони Душанбе\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79198,
+      38.57344
+     ],
+     [
+      68.79161,
+      38.57437
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "86",
+    "number": "3061",
+    "name": "№3061 — кӯчаи Теҳрон 21 (Фабрикаи дузандаги \"Гулистони Душанбе\")",
+    "address": "кӯчаи Теҳрон 21 (Фабрикаи дузандаги \"Гулистони Душанбе\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7918,
+      38.5733
+     ],
+     [
+      68.79139,
+      38.57432
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "87",
+    "number": "3060",
+    "name": "№3060 — кӯчаи Теҳрон 21 (Кафе \"ZIRA Station\")",
+    "address": "кӯчаи Теҳрон 21 (Кафе \"ZIRA Station\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79122,
+      38.57441
+     ],
+     [
+      68.79047,
+      38.57441
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "88",
+    "number": "1006",
+    "name": "№1006 — кӯчаи Теҳрон 36 (назди Прокуратураи шаҳри Душанбе)",
+    "address": "кӯчаи Теҳрон 36 (назди Прокуратураи шаҳри Душанбе)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 9,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78972,
+      38.57453
+     ],
+     [
+      68.79131,
+      38.57454
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "89",
+    "number": "1006",
+    "name": "№1006 — кӯчаи Пушкина 4 (ру ба руи Маркази савдои Шоҳон)",
+    "address": "кӯчаи Пушкина 4 (ру ба руи Маркази савдои Шоҳон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79143,
+      38.57464
+     ],
+     [
+      68.79141,
+      38.57568
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "90",
+    "number": "3061",
+    "name": "№3061 — кӯчаи Пушкина 7 (Маркази савдои Шоҳон)",
+    "address": "кӯчаи Пушкина 7 (Маркази савдои Шоҳон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79161,
+      38.57505
+     ],
+     [
+      68.7916,
+      38.57465
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "91",
+    "number": "1006",
+    "name": "№1006 — кӯчаи Пушкина 7/1 (Маркази савдои Шоҳон)",
+    "address": "кӯчаи Пушкина 7/1 (Маркази савдои Шоҳон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79158,
+      38.57572
+     ],
+     [
+      68.79159,
+      38.57512
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "92",
+    "number": "3060",
+    "name": "№3060 — хиёбони Рудакӣ, 37 (Дом печать)",
+    "address": "хиёбони Рудакӣ, 37 (Дом печать)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78905,
+      38.57098
+     ],
+     [
+      68.78781,
+      38.57015
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "93",
+    "number": "188",
+    "name": "№188 — хиёбони Рудакӣ, 55 (Дом печать)",
+    "address": "хиёбони Рудакӣ, 55 (Дом печать)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "94",
+    "number": "3079",
+    "name": "№3079 — кӯчаи Бухоро 31 (Ресторан \"Antephan Kunefe\")",
+    "address": "кӯчаи Бухоро 31 (Ресторан \"Antephan Kunefe\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78736,
+      38.56985
+     ],
+     [
+      68.78617,
+      38.56909
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "95",
+    "number": "3070",
+    "name": "№3070 — кӯчаи Бухоро 40 (поёни Маркази савдои Ситора)",
+    "address": "кӯчаи Бухоро 40 (поёни Маркази савдои Ситора)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78698,
+      38.56983
+     ],
+     [
+      68.78603,
+      38.56923
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "96",
+    "number": "187",
+    "name": "№187 — кӯчаи Бухоро 25 (ру ба руи Хадамоти гумруки назди Ҳукумати Ҷумҳурии Тоҷикистон)",
+    "address": "кӯчаи Бухоро 25 (ру ба руи Хадамоти гумруки назди Ҳукумати Ҷумҳурии Тоҷикистон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78584,
+      38.5688
+     ],
+     [
+      68.78485,
+      38.56814
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "97",
+    "number": "3069",
+    "name": "№3069 — кӯчаи Бухоро 50/1 (Хадамоти гумруки назди Ҳукумати Ҷумҳурии Тоҷикистон)",
+    "address": "кӯчаи Бухоро 50/1 (Хадамоти гумруки назди Ҳукумати Ҷумҳурии Тоҷикистон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78557,
+      38.56892
+     ],
+     [
+      68.7844,
+      38.56812
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "98",
+    "number": "3061",
+    "name": "№3061 — кӯчаи Шевченко 48 (ру ба руи Доми Альфемо)",
+    "address": "кӯчаи Шевченко 48 (ру ба руи Доми Альфемо)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 29,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78458,
+      38.56801
+     ],
+     [
+      68.78406,
+      38.56767
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "99",
+    "number": "3049",
+    "name": "№3049 — кӯчаи Бухоро 32 (Доми Альфемо)",
+    "address": "кӯчаи Бухоро 32 (Доми Альфемо)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 26,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78337,
+      38.56926
+     ],
+     [
+      68.78381,
+      38.56815
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "100",
+    "number": "3049",
+    "name": "№3049 — кӯчаи Шевченко 69 (Вазорати тандурустӣ)",
+    "address": "кӯчаи Шевченко 69 (Вазорати тандурустӣ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 39,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78309,
+      38.56941
+     ],
+     [
+      68.78366,
+      38.56789
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "105",
+    "number": "3063",
+    "name": "№3063 — кӯчаи Бухоро 27 (Маркази савдои Пайкар)",
+    "address": "кӯчаи Бухоро 27 (Маркази савдои Пайкар)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78599,
+      38.56886
+     ],
+     [
+      68.78722,
+      38.56775
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "106",
+    "number": "3065",
+    "name": "№3065 — кӯчаи Пушкина 16/5",
+    "address": "кӯчаи Пушкина 16/5",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 7,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79158,
+      38.57776
+     ],
+     [
+      68.79159,
+      38.57603
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "107",
+    "number": "1006",
+    "name": "№1006 — кӯчаи Пушкина 24 (кафе Аль-Манди)",
+    "address": "кӯчаи Пушкина 24 (кафе Аль-Манди)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79146,
+      38.57777
+     ],
+     [
+      68.79144,
+      38.576
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "78",
+    "number": "3076",
+    "name": "№3076 — кӯчаи Мирзо Турсунзода 18 (Маркази савдои Ёвар)",
+    "address": "кӯчаи Мирзо Турсунзода 18 (Маркази савдои Ёвар)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79418,
+      38.57377
+     ],
+     [
+      68.79544,
+      38.57259
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "111",
+    "number": "94",
+    "name": "№94 — кӯчаи Дӯстии халқҳо (Маркази тибии Шифо)",
+    "address": "кӯчаи Дӯстии халқҳо (Маркази тибии Шифо)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 70,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80284,
+      38.57738
+     ],
+     [
+      68.8041,
+      38.57624
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "119",
+    "number": "124",
+    "name": "№124 — кӯчаи Пушкина 40/1 (Мағозаи Молоток)",
+    "address": "кӯчаи Пушкина 40/1 (Мағозаи Молоток)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79143,
+      38.5799
+     ],
+     [
+      68.79145,
+      38.57892
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "120",
+    "number": "125",
+    "name": "№125 — кӯчаи Пушкина 46 (ру ба руи мағозаи мебели \"Crown City\")",
+    "address": "кӯчаи Пушкина 46 (ру ба руи мағозаи мебели \"Crown City\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79145,
+      38.58097
+     ],
+     [
+      68.79144,
+      38.58002
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "121",
+    "number": "3081",
+    "name": "№3081 — кӯчаи Фотеҳ Ниёзӣ (Маркази савдои Мулиён)",
+    "address": "кӯчаи Фотеҳ Ниёзӣ (Маркази савдои Мулиён)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78612,
+      38.58115
+     ],
+     [
+      68.78353,
+      38.58101
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "122",
+    "number": "3000",
+    "name": "№3000 — кӯчаи Фотеҳ Ниёзӣ (ЦУМ)",
+    "address": "кӯчаи Фотеҳ Ниёзӣ (ЦУМ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 17,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78491,
+      38.58094
+     ],
+     [
+      68.78549,
+      38.58096
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "123",
+    "number": "3000",
+    "name": "№3000 — кӯчаи Фотеҳ Ниёзӣ (Қаннодии Арка)",
+    "address": "кӯчаи Фотеҳ Ниёзӣ (Қаннодии Арка)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78263,
+      38.58084
+     ],
+     [
+      68.78466,
+      38.58091
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "124",
+    "number": "3080",
+    "name": "№3080 — кӯчаи Фотеҳ Ниёзӣ (Клиникаи Ибни Сино)",
+    "address": "кӯчаи Фотеҳ Ниёзӣ (Клиникаи Ибни Сино)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "133",
+    "number": "3041",
+    "name": "№3041 — 1-ум гузаргоҳи кӯчаи Мирзо Турсунзода (Маркази ТИК назди Сарраёсати маорифи шахри Душанбе)",
+    "address": "1-ум гузаргоҳи кӯчаи Мирзо Турсунзода (Маркази ТИК назди Сарраёсати маорифи шахри Душанбе)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79368,
+      38.57196
+     ],
+     [
+      68.79368,
+      38.5706
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "134",
+    "number": "3040",
+    "name": "№3040 — 1-ум гузаргоҳи кӯчаи Мирзо Турсунзода (Мактаби махсус)",
+    "address": "1-ум гузаргоҳи кӯчаи Мирзо Турсунзода (Мактаби махсус)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79383,
+      38.57197
+     ],
+     [
+      68.79384,
+      38.57062
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "135",
+    "number": "3048",
+    "name": "№3048 — кӯчаи Пӯлодӣ 4 (кафе \"Мята Lounge\")",
+    "address": "кӯчаи Пӯлодӣ 4 (кафе \"Мята Lounge\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 21,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79434,
+      38.57223
+     ],
+     [
+      68.79534,
+      38.57222
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "136",
+    "number": "304",
+    "name": "№304 — кӯчаи Бухоро 55 (Маркази саломатии №1)",
+    "address": "кӯчаи Бухоро 55 (Маркази саломатии №1)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 29,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "138",
+    "number": "3051",
+    "name": "№3051 — кӯчаи Бухоро (сообиқ ТВ Сафина)",
+    "address": "кӯчаи Бухоро (сообиқ ТВ Сафина)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "140",
+    "number": "3052",
+    "name": "№3052 — кӯчаи Бухоро 13А (Кафе \"De Bobo\")",
+    "address": "кӯчаи Бухоро 13А (Кафе \"De Bobo\")",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 9,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78462,
+      38.56801
+     ],
+     [
+      68.78515,
+      38.56749
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "141",
+    "number": "1006",
+    "name": "№1006 — кӯчаи Шота Руставели 11 (ру ба руи Дорухонаи №5)",
+    "address": "кӯчаи Шота Руставели 11 (ру ба руи Дорухонаи №5)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79074,
+      38.57578
+     ],
+     [
+      68.79123,
+      38.57577
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "142",
+    "number": "3005",
+    "name": "№3005 — кӯчаи Шота Руставели 16 (Дорухонаи №5)",
+    "address": "кӯчаи Шота Руставели 16 (Дорухонаи №5)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7896,
+      38.5759
+     ],
+     [
+      68.7912,
+      38.57589
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "143",
+    "number": "189",
+    "name": "№189 — кӯчаи Мирзо Турсунзода (ру ба руи Донигоҳи Славянӣ)",
+    "address": "кӯчаи Мирзо Турсунзода (ру ба руи Донигоҳи Славянӣ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 16,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79378,
+      38.57527
+     ],
+     [
+      68.79377,
+      38.57481
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "144",
+    "number": "3078",
+    "name": "№3078 — кӯчаи Мирзо Турсунзода (Маркази тиҷорати Пойтахт)",
+    "address": "кӯчаи Мирзо Турсунзода (Маркази тиҷорати Пойтахт)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 33,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79387,
+      38.58119
+     ],
+     [
+      68.79384,
+      38.58007
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "145",
+    "number": "4000",
+    "name": "№4000 — кӯчаи Мирзо Турсунзода (Гимназияи №9 ба номи Асадулло Ғуломов)",
+    "address": "кӯчаи Мирзо Турсунзода (Гимназияи №9 ба номи Асадулло Ғуломов)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "146",
+    "number": "4001",
+    "name": "№4001 — кӯчаи Мирзо Турсунзода (Бонки Алиф)",
+    "address": "кӯчаи Мирзо Турсунзода (Бонки Алиф)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "147",
+    "number": "4002",
+    "name": "№4002 — кӯчаи Мирзо Турсунзода (Филиали Донишгоҳи миллии тадқиқотии «МЭИ» дар Душанбе)",
+    "address": "кӯчаи Мирзо Турсунзода (Филиали Донишгоҳи миллии тадқиқотии «МЭИ» дар Душанбе)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79361,
+      38.58255
+     ],
+     [
+      68.79358,
+      38.58145
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "148",
+    "number": "4003",
+    "name": "№4003 — кӯчаи Мирзо Турсунзода (Литсейи касбии алоқаи шаҳри Душанбе)",
+    "address": "кӯчаи Мирзо Турсунзода (Литсейи касбии алоқаи шаҳри Душанбе)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79382,
+      38.58252
+     ],
+     [
+      68.79385,
+      38.58159
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "150",
+    "number": "5000",
+    "name": "№5000 — кӯчаи Карамова (Кафе Суман)",
+    "address": "кӯчаи Карамова (Кафе Суман)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7421,
+      38.58995
+     ],
+     [
+      68.74271,
+      38.59097
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "115",
+    "number": "3020",
+    "name": "№3020 — кӯчаи Шоҳтемур (поёнтари театри Лухтак)",
+    "address": "кӯчаи Шоҳтемур (поёнтари театри Лухтак)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 26,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79411,
+      38.57882
+     ],
+     [
+      68.79719,
+      38.57883
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "116",
+    "number": "3085",
+    "name": "№3085 — кӯчаи Мирзо Турсунзода (Доми Симурғ)",
+    "address": "кӯчаи Мирзо Турсунзода (Доми Симурғ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7936,
+      38.57852
+     ],
+     [
+      68.7936,
+      38.57794
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "117",
+    "number": "3079",
+    "name": "№3079 — кӯчаи Мирзо Турсунзода (Таваллудхонаи №1)",
+    "address": "кӯчаи Мирзо Турсунзода (Таваллудхонаи №1)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79383,
+      38.57845
+     ],
+     [
+      68.79377,
+      38.5768
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "129",
+    "number": "3000",
+    "name": "№3000 — кӯчаи Дӯстии халқҳо (Мактаби №102)",
+    "address": "кӯчаи Дӯстии халқҳо (Мактаби №102)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 48,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "130",
+    "number": "3002",
+    "name": "№3002 — кӯчаи Дӯстии халқҳо (ру ба руи Армуғон)",
+    "address": "кӯчаи Дӯстии халқҳо (ру ба руи Армуғон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "131",
+    "number": "3003",
+    "name": "№3003 — кӯчаи Дӯстии халқҳо (Армугон)",
+    "address": "кӯчаи Дӯстии халқҳо (Армугон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "113",
+    "number": "3071",
+    "name": "№3071 — кӯчаи Шоҳтемур (Сафоратхонаи Кореяи Ҷанубӣ)",
+    "address": "кӯчаи Шоҳтемур (Сафоратхонаи Кореяи Ҷанубӣ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79427,
+      38.57865
+     ],
+     [
+      68.79526,
+      38.57865
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "154",
+    "number": "5003",
+    "name": "№5003 — кӯчаи Алишер Навоӣ (Магозаи Леди Бейби)",
+    "address": "кӯчаи Алишер Навоӣ (Магозаи Леди Бейби)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.73191,
+      38.59002
+     ],
+     [
+      68.73097,
+      38.58981
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "155",
+    "number": "5004",
+    "name": "№5004 — кӯчаи Алишер Навоӣ (Маркази савдои Диёр)",
+    "address": "кӯчаи Алишер Навоӣ (Маркази савдои Диёр)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.72906,
+      38.58944
+     ],
+     [
+      68.72851,
+      38.58933
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "157",
+    "number": "3222",
+    "name": "№3222 — кӯчаи Алишер Навоӣ (Мағозаи Гуанджоу)",
+    "address": "кӯчаи Алишер Навоӣ (Мағозаи Гуанджоу)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.72354,
+      38.58855
+     ],
+     [
+      68.72245,
+      38.58834
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "159",
+    "number": "112",
+    "name": "№112 — кӯчаи Нусратулло Махсум 79/2 (Маркази савдои Миллионер)",
+    "address": "кӯчаи Нусратулло Махсум 79/2 (Маркази савдои Миллионер)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7415,
+      38.58122
+     ],
+     [
+      68.74151,
+      38.58086
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "160",
+    "number": "113",
+    "name": "№113 — кӯчаи Нусратулло Махсум 77/5А (Маркази савдои Олигарх)",
+    "address": "кӯчаи Нусратулло Махсум 77/5А (Маркази савдои Олигарх)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74149,
+      38.58199
+     ],
+     [
+      68.74148,
+      38.58139
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "162",
+    "number": "5010",
+    "name": "№5010 — кӯчаи Бобоҷон Ғафуров 48/2 (Маркази савдои Сияриён)",
+    "address": "кӯчаи Бобоҷон Ғафуров 48/2 (Маркази савдои Сияриён)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "163",
+    "number": "3215",
+    "name": "№3215 — кӯчаи Ҳисорӣ 75 (ру ба руи Масҷиди Мехкалон)",
+    "address": "кӯчаи Ҳисорӣ 75 (ру ба руи Масҷиди Мехкалон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.73321,
+      38.58981
+     ],
+     [
+      68.73359,
+      38.59011
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "164",
+    "number": "3243",
+    "name": "№3243 — кӯчаи Ҳисорӣ 75 (ру ба руи Масҷиди Мехкалон)",
+    "address": "кӯчаи Ҳисорӣ 75 (ру ба руи Масҷиди Мехкалон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.73319,
+      38.58996
+     ],
+     [
+      68.73341,
+      38.59013
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "189",
+    "number": "5032",
+    "name": "№5032 — хиёбони Неъмат Қарабоев 16 (Аз Суди шаҳри Душанбе то Бонки Эсхата)",
+    "address": "хиёбони Неъмат Қарабоев 16 (Аз Суди шаҳри Душанбе то Бонки Эсхата)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "193",
+    "number": "5035",
+    "name": "№5035 — кӯчаи Дилкушо (Маркази савдои БИ-1 то мағозаи Сармо)",
+    "address": "кӯчаи Дилкушо (Маркази савдои БИ-1 то мағозаи Сармо)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75862,
+      38.546
+     ],
+     [
+      68.75984,
+      38.54602
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "224",
+    "number": "168",
+    "name": "№168 — кӯчаи Саид Носиров (Ресторани Сафо)",
+    "address": "кӯчаи Саид Носиров (Ресторани Сафо)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7829,
+      38.59478
+     ],
+     [
+      68.78599,
+      38.59481
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "225",
+    "number": "167",
+    "name": "№167 — кӯчаи Саид Носиров (Донишгоҳи Омузгорӣ)",
+    "address": "кӯчаи Саид Носиров (Донишгоҳи Омузгорӣ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78336,
+      38.59455
+     ],
+     [
+      68.78647,
+      38.59457
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "226",
+    "number": "5053",
+    "name": "№5053 — кучаи Меҳнат 4 (назди Бозори Меҳргон )",
+    "address": "кучаи Меҳнат 4 (назди Бозори Меҳргон )",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79846,
+      38.58411
+     ],
+     [
+      68.79817,
+      38.58733
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "227",
+    "number": "5054",
+    "name": "№5054 — кучаи Меҳнат 4(ру  ба руи  Бозори Меҳргон )",
+    "address": "кучаи Меҳнат 4(ру  ба руи  Бозори Меҳргон )",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79823,
+      38.58386
+     ],
+     [
+      68.79783,
+      38.58781
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "228",
+    "number": "3033",
+    "name": "№3033 — кучаи Пулодӣ 3 (назди қурутобхонаи Навруз)",
+    "address": "кучаи Пулодӣ 3 (назди қурутобхонаи Навруз)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 7,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79471,
+      38.5721
+     ],
+     [
+      68.79513,
+      38.57209
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "238",
+    "number": "135",
+    "name": "№135 — Кучаи Тилло Пулоди   (пайкараи Махатма Ганди)",
+    "address": "Кучаи Тилло Пулоди   (пайкараи Махатма Ганди)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "241",
+    "number": "3017",
+    "name": "№3017 — Кучаи Ҳусейнзода (назди ширкати TCELL)",
+    "address": "Кучаи Ҳусейнзода (назди ширкати TCELL)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79124,
+      38.56993
+     ],
+     [
+      68.79189,
+      38.57031
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "242",
+    "number": "3017",
+    "name": "№3017 — Кучаи Ҳусейнзода (назди ширкати TCELL)",
+    "address": "Кучаи Ҳусейнзода (назди ширкати TCELL)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79199,
+      38.57032
+     ],
+     [
+      68.79319,
+      38.57031
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "243",
+    "number": "3016",
+    "name": "№3016 — Кучаи Ҳусейнзода (ру ба руи  ширкати TCELL)",
+    "address": "Кучаи Ҳусейнзода (ру ба руи  ширкати TCELL)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 11,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79182,
+      38.57041
+     ],
+     [
+      68.79333,
+      38.57041
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "244",
+    "number": "3016",
+    "name": "№3016 — Кучаи Ҳусейнзода (ру ба руи  ширкати TCELL)",
+    "address": "Кучаи Ҳусейнзода (ру ба руи  ширкати TCELL)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 5,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7918,
+      38.57041
+     ],
+     [
+      68.79116,
+      38.57002
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "245",
+    "number": "3025",
+    "name": "№3025 — Кучаи Ҳусейнзода (ру ба руи кумитаи сохтумон)",
+    "address": "Кучаи Ҳусейнзода (ру ба руи кумитаи сохтумон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79421,
+      38.57028
+     ],
+     [
+      68.79559,
+      38.57028
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "246",
+    "number": "3028",
+    "name": "№3028 — Кучаи Ҳусейнзода (ру ба руи кумитаи сохтумон)",
+    "address": "Кучаи Ҳусейнзода (ру ба руи кумитаи сохтумон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7956,
+      38.57028
+     ],
+     [
+      68.79605,
+      38.56991
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "247",
+    "number": "3027",
+    "name": "№3027 — Кучаи Ҳусейнзода (назди кумитаи сохтмон)",
+    "address": "Кучаи Ҳусейнзода (назди кумитаи сохтмон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79422,
+      38.57045
+     ],
+     [
+      68.79567,
+      38.57043
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "248",
+    "number": "3027",
+    "name": "№3027 — Кучаи Ҳусейнзода (назди кумитаи сохтмон)",
+    "address": "Кучаи Ҳусейнзода (назди кумитаи сохтмон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79568,
+      38.57043
+     ],
+     [
+      68.79616,
+      38.57002
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "268",
+    "number": "177",
+    "name": "№177 — Ф.Ниёзи ( ру ба руйи ИҶҶ)",
+    "address": "Ф.Ниёзи ( ру ба руйи ИҶҶ)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79224,
+      38.58128
+     ],
+     [
+      68.79325,
+      38.58129
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "269",
+    "number": "176",
+    "name": "№176 — кӯчаи Ф.Ниёзи (Кохи Афсарон)",
+    "address": "кӯчаи Ф.Ниёзи (Кохи Афсарон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 5,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79018,
+      38.58125
+     ],
+     [
+      68.7906,
+      38.58125
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "270",
+    "number": "176",
+    "name": "№176 — кӯчаи Ф.Ниёзи (Қоҳи Афсарон)",
+    "address": "кӯчаи Ф.Ниёзи (Қоҳи Афсарон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "271",
+    "number": "4001",
+    "name": "№4001 — хиёбони Ҳ.Шерози (Сиёма завод)",
+    "address": "хиёбони Ҳ.Шерози (Сиёма завод)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77531,
+      38.60153
+     ],
+     [
+      68.77551,
+      38.60179
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "272",
+    "number": "4002",
+    "name": "№4002 — хиёбони Ҳ.Шерози (Сиёма завод)",
+    "address": "хиёбони Ҳ.Шерози (Сиёма завод)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77547,
+      38.60142
+     ],
+     [
+      68.7757,
+      38.60175
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "273",
+    "number": "4003",
+    "name": "№4003 — хиёбони Ҳ.Шерози (Сиёма завод)",
+    "address": "хиёбони Ҳ.Шерози (Сиёма завод)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77545,
+      38.60136
+     ],
+     [
+      68.77571,
+      38.60174
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "274",
+    "number": "4004",
+    "name": "№4004 — хиёбони Ҳ.Шерози (Сиёма завод)",
+    "address": "хиёбони Ҳ.Шерози (Сиёма завод)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 7,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77594,
+      38.60174
+     ],
+     [
+      68.77609,
+      38.60192
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "275",
+    "number": "4005",
+    "name": "№4005 — хиёбони Ҳ.Шерози (Сиёма завод)",
+    "address": "хиёбони Ҳ.Шерози (Сиёма завод)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 5,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77582,
+      38.60191
+     ],
+     [
+      68.77589,
+      38.602
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "276",
+    "number": "4010",
+    "name": "№4010 — кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "address": "кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 5,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78268,
+      38.61613
+     ],
+     [
+      68.78314,
+      38.61591
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "277",
+    "number": "4010",
+    "name": "№4010 — кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "address": "кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 5,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78314,
+      38.61591
+     ],
+     [
+      68.78323,
+      38.61602
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "278",
+    "number": "4010",
+    "name": "№4010 — кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "address": "кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78323,
+      38.61602
+     ],
+     [
+      68.78318,
+      38.61616
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "279",
+    "number": "4010",
+    "name": "№4010 — кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "address": "кӯчаи Гагарин ( таксиҳои пештараи ш.Хуҷанд)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78293,
+      38.61615
+     ],
+     [
+      68.78308,
+      38.61616
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "280",
+    "number": "3050",
+    "name": "№3050 — кӯчаи Каленин (Тарабхонаи Райҳона)",
+    "address": "кӯчаи Каленин (Тарабхонаи Райҳона)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 11,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74392,
+      38.59252
+     ],
+     [
+      68.74445,
+      38.59282
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "281",
+    "number": "3077",
+    "name": "№3077 — Хиёбони С.Шерозӣ (истгоҳи Яккачинор)",
+    "address": "Хиёбони С.Шерозӣ (истгоҳи Яккачинор)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7559,
+      38.55817
+     ],
+     [
+      68.75754,
+      38.55816
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "282",
+    "number": "181",
+    "name": "№181 — Хиёбони С.Шерози (Моҳи нав)",
+    "address": "Хиёбони С.Шерози (Моҳи нав)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 32,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74926,
+      38.55868
+     ],
+     [
+      68.75385,
+      38.55869
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "283",
+    "number": "183",
+    "name": "№183 — Хиёбони С.Шерози (ру ба руйи Моҳи нав)",
+    "address": "Хиёбони С.Шерози (ру ба руйи Моҳи нав)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74907,
+      38.55819
+     ],
+     [
+      68.75387,
+      38.55816
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "285",
+    "number": "307",
+    "name": "№307 — Хиёбони С.Шерози (Тарабхонаи Анситу)",
+    "address": "Хиёбони С.Шерози (Тарабхонаи Анситу)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 35,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74382,
+      38.55858
+     ],
+     [
+      68.74555,
+      38.55857
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "286",
+    "number": "309",
+    "name": "№309 — Хиёбони С.Шерози (ру ба рӯйи Тарабхонаи Анситу)",
+    "address": "Хиёбони С.Шерози (ру ба рӯйи Тарабхонаи Анситу)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74345,
+      38.55829
+     ],
+     [
+      68.74424,
+      38.55829
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "287",
+    "number": "3010",
+    "name": "№3010 — Хиёбони С.Шерози (ру ба рӯйи Тарабхонаи Анситу)",
+    "address": "Хиёбони С.Шерози (ру ба рӯйи Тарабхонаи Анситу)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74441,
+      38.55828
+     ],
+     [
+      68.74483,
+      38.55828
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "288",
+    "number": "311",
+    "name": "№311 — Хиёбони С.Шерози (ру ба рӯйи Тарабхонаи Анситу)",
+    "address": "Хиёбони С.Шерози (ру ба рӯйи Тарабхонаи Анситу)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74534,
+      38.55829
+     ],
+     [
+      68.74669,
+      38.55829
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "289",
+    "number": "3232",
+    "name": "№3232 — хиёбони Ҷ.Расулов (ру ба руйи Лицей Умари Хайём)",
+    "address": "хиёбони Ҷ.Расулов (ру ба руйи Лицей Умари Хайём)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74078,
+      38.54566
+     ],
+     [
+      68.74078,
+      38.54411
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "290",
+    "number": "3245",
+    "name": "№3245 — Хиёбони Ҷомӣ ( кафе Ориё)",
+    "address": "Хиёбони Ҷомӣ ( кафе Ориё)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75829,
+      38.52513
+     ],
+     [
+      68.76002,
+      38.52512
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "291",
+    "number": "3050",
+    "name": "№3050 — Хиёбони Ҷомӣ (Бозорчаи Мадад)",
+    "address": "Хиёбони Ҷомӣ (Бозорчаи Мадад)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 22,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74078,
+      38.52996
+     ],
+     [
+      68.74176,
+      38.52943
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "292",
+    "number": "247",
+    "name": "№247 — кӯчаи Борбад (бозорчаи якум советский)",
+    "address": "кӯчаи Борбад (бозорчаи якум советский)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75544,
+      38.54511
+     ],
+     [
+      68.75544,
+      38.54389
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "297",
+    "number": "248",
+    "name": "№248 — кӯчаи Борбад (ру ба руйи бозорчаи якум советский)",
+    "address": "кӯчаи Борбад (ру ба руйи бозорчаи якум советский)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75512,
+      38.54571
+     ],
+     [
+      68.75513,
+      38.54508
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "298",
+    "number": "3042",
+    "name": "№3042 — кӯчаи Ф.Ниёзи (бари Вазорати рушди иқтисод)",
+    "address": "кӯчаи Ф.Ниёзи (бари Вазорати рушди иқтисод)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78708,
+      38.58106
+     ],
+     [
+      68.78773,
+      38.58106
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "299",
+    "number": "3030",
+    "name": "№3030 — кӯчаи Истаравшан (ру ба рӯйи Маркази рушди кӯдакон Сёма)",
+    "address": "кӯчаи Истаравшан (ру ба рӯйи Маркази рушди кӯдакон Сёма)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78802,
+      38.56766
+     ],
+     [
+      68.7889,
+      38.56683
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "300",
+    "number": "3031",
+    "name": "№3031 — кӯчаи Истаравшан ( Маркази рушди кӯдакон Сёма)",
+    "address": "кӯчаи Истаравшан ( Маркази рушди кӯдакон Сёма)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78817,
+      38.56773
+     ],
+     [
+      68.78905,
+      38.5669
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "301",
+    "number": "3199",
+    "name": "№3199 — кӯчаи Шамси (нозироти андози н.Сино)",
+    "address": "кӯчаи Шамси (нозироти андози н.Сино)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74224,
+      38.57716
+     ],
+     [
+      68.74467,
+      38.57723
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "302",
+    "number": "3199",
+    "name": "№3199 — кӯчаи Шамси (Тарабхонаи Сафо)",
+    "address": "кӯчаи Шамси (Тарабхонаи Сафо)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74341,
+      38.57735
+     ],
+     [
+      68.74435,
+      38.57736
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "258",
+    "number": "3198",
+    "name": "№3198 — Хиёбони Исмоили Сомонӣ (назди боги хайвонот )",
+    "address": "Хиёбони Исмоили Сомонӣ (назди боги хайвонот )",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77064,
+      38.58393
+     ],
+     [
+      68.77178,
+      38.58387
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "259",
+    "number": "158",
+    "name": "№158 — Хиёбони Исмоили Сомонӣ (назди боги хайвонот )",
+    "address": "Хиёбони Исмоили Сомонӣ (назди боги хайвонот )",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77074,
+      38.58383
+     ],
+     [
+      68.77181,
+      38.5838
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "260",
+    "number": "3026",
+    "name": "№3026 — Кучаи Назаршоев (Беморхонаи Роҳи Оҳан )",
+    "address": "Кучаи Назаршоев (Беморхонаи Роҳи Оҳан )",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80208,
+      38.55844
+     ],
+     [
+      68.80388,
+      38.55853
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "304",
+    "number": "3031",
+    "name": "№3031 — кӯчаи Шамси ( ру ба руйи миларация)",
+    "address": "кӯчаи Шамси ( ру ба руйи миларация)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 35,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74709,
+      38.57743
+     ],
+     [
+      68.74816,
+      38.57743
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "305",
+    "number": "3032",
+    "name": "№3032 — кучаи Шамси (ру ба руйи андозсупорандагони калон)",
+    "address": "кучаи Шамси (ру ба руйи андозсупорандагони калон)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 35,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74461,
+      38.57737
+     ],
+     [
+      68.74568,
+      38.5774
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "306",
+    "number": "3048",
+    "name": "№3048 — кӯчаи Шамси (донишкадаи Стоматологи)",
+    "address": "кӯчаи Шамси (донишкадаи Стоматологи)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75185,
+      38.57755
+     ],
+     [
+      68.75416,
+      38.57759
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "307",
+    "number": "3042",
+    "name": "№3042 — кӯчаи Шамси (ру ба руйи донишкадаи Стоматологи)",
+    "address": "кӯчаи Шамси (ру ба руйи донишкадаи Стоматологи)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75354,
+      38.57746
+     ],
+     [
+      68.75418,
+      38.57746
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "309",
+    "number": "3055",
+    "name": "№3055 — Хиёбони А.Сино (профсоюз)",
+    "address": "Хиёбони А.Сино (профсоюз)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7551,
+      38.56138
+     ],
+     [
+      68.75511,
+      38.56077
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "310",
+    "number": "3051",
+    "name": "№3051 — хиёбони А.Сино (Прафсоюз)",
+    "address": "хиёбони А.Сино (Прафсоюз)",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75506,
+      38.56231
+     ],
+     [
+      68.7551,
+      38.56155
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "315",
+    "number": "3001",
+    "name": "№3001 — н. Рӯдакӣ, кӯчаи И. Сомонӣ, рӯ ба рӯи мағозаи техникаи Умарҷон",
+    "address": "н. Рӯдакӣ, кӯчаи И. Сомонӣ, рӯ ба рӯи мағозаи техникаи Умарҷон",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7799,
+      38.44382
+     ],
+     [
+      68.78083,
+      38.44432
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "316",
+    "number": "3001",
+    "name": "№3001 — н. Рӯдакӣ, кӯчаи И. Сомонӣ, рӯ ба рӯи мағозаи техникаи Умарҷон",
+    "address": "н. Рӯдакӣ, кӯчаи И. Сомонӣ, рӯ ба рӯи мағозаи техникаи Умарҷон",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7799,
+      38.44382
+     ],
+     [
+      68.78083,
+      38.44432
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "234",
+    "number": "142",
+    "name": "№142 — Хиёбони Саъди Шерози 29",
+    "address": "Хиёбони Саъди Шерози 29",
+    "district": "н. И. Сомонӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75634,
+      38.55868
+     ],
+     [
+      68.7601,
+      38.55866
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "253",
+    "number": "095",
+    "name": "№095 — Кучаи Валоматзода (Сафоратхонаи Туркия )",
+    "address": "Кучаи Валоматзода (Сафоратхонаи Туркия )",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79455,
+      38.56386
+     ],
+     [
+      68.79582,
+      38.5647
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "262",
+    "number": "3043",
+    "name": "№3043 — Кучаи Н. Назаршоева (ра ба руйи Беморхонаи рохи охан)",
+    "address": "Кучаи Н. Назаршоева (ра ба руйи Беморхонаи рохи охан)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80244,
+      38.55834
+     ],
+     [
+      68.80381,
+      38.55839
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "263",
+    "number": "102",
+    "name": "№102 — Кучаи Н. Назаршоева (тарабхонаи Шарбат) )",
+    "address": "Кучаи Н. Назаршоева (тарабхонаи Шарбат) )",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.81101,
+      38.558
+     ],
+     [
+      68.81151,
+      38.55802
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "264",
+    "number": "3024",
+    "name": "№3024 — кучаи Ш.Ҳусайнзода",
+    "address": "кучаи Ш.Ҳусайнзода",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79667,
+      38.56954
+     ],
+     [
+      68.79709,
+      38.56909
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "265",
+    "number": "3024",
+    "name": "№3024 — кучаи Ш.Ҳусайнзода (М/С Волна)",
+    "address": "кучаи Ш.Ҳусайнзода (М/С Волна)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79712,
+      38.56898
+     ],
+     [
+      68.79713,
+      38.56803
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "266",
+    "number": "3025",
+    "name": "№3025 — кучаи Ш.Ҳусайнзода ( ру ба руйи М/С Волна)",
+    "address": "кучаи Ш.Ҳусайнзода ( ру ба руйи М/С Волна)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7965,
+      38.56946
+     ],
+     [
+      68.79689,
+      38.56905
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "267",
+    "number": "3025",
+    "name": "№3025 — кучаи Ш.Ҳусензода (рӯ ба рӯйи М/С Волна)",
+    "address": "кучаи Ш.Ҳусензода (рӯ ба рӯйи М/С Волна)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79691,
+      38.56901
+     ],
+     [
+      68.79697,
+      38.56807
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "232",
+    "number": "3045",
+    "name": "№3045 — кучаи Хусрав Деҳлавӣ (назди кафедраи Ҳарбӣ)",
+    "address": "кучаи Хусрав Деҳлавӣ (назди кафедраи Ҳарбӣ)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79778,
+      38.56549
+     ],
+     [
+      68.79928,
+      38.56548
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "200",
+    "number": "95",
+    "name": "№95 — кӯчаи Валоматзода (Кафе Зирбак)",
+    "address": "кӯчаи Валоматзода (Кафе Зирбак)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79424,
+      38.5637
+     ],
+     [
+      68.79427,
+      38.56334
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "201",
+    "number": "3052",
+    "name": "№3052 — кӯчаи Валоматзода (Сафоратхонаи Туркия)",
+    "address": "кӯчаи Валоматзода (Сафоратхонаи Туркия)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 24,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79598,
+      38.56461
+     ],
+     [
+      68.79464,
+      38.56372
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "114",
+    "number": "3072",
+    "name": "№3072 — кӯчаи Шоҳтемур 71 (Маркази Савдои Ёвар)",
+    "address": "кӯчаи Шоҳтемур 71 (Маркази Савдои Ёвар)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 24,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79564,
+      38.57867
+     ],
+     [
+      68.79704,
+      38.57867
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "132",
+    "number": "30",
+    "name": "№30 — кӯчаи Дӯстии халқҳо (ТВ Варзиш)",
+    "address": "кӯчаи Дӯстии халқҳо (ТВ Варзиш)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "118",
+    "number": "3085",
+    "name": "№3085 — кӯчаи Шоҳтемур (Доми Симурғ)",
+    "address": "кӯчаи Шоҳтемур (Доми Симурғ)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79178,
+      38.57872
+     ],
+     [
+      68.79342,
+      38.57871
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "125",
+    "number": "66",
+    "name": "№66 — кӯчаи Назаршоев (Тарабхонаи Шарбат)",
+    "address": "кӯчаи Назаршоев (Тарабхонаи Шарбат)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 22,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80995,
+      38.55792
+     ],
+     [
+      68.81136,
+      38.55802
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "126",
+    "number": "1000",
+    "name": "№1000 — кӯчаи Назаршоев (ру ба руи Тарабхонаи Шарбат)",
+    "address": "кӯчаи Назаршоев (ру ба руи Тарабхонаи Шарбат)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.81012,
+      38.55776
+     ],
+     [
+      68.81173,
+      38.55782
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "127",
+    "number": "3030",
+    "name": "№3030 — кӯчаи Лоҳутӣ (собиқ Зелёний бозор)",
+    "address": "кӯчаи Лоҳутӣ (собиқ Зелёний бозор)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 22,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79995,
+      38.5674
+     ],
+     [
+      68.79996,
+      38.5659
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "128",
+    "number": "3029",
+    "name": "№3029 — кӯчаи Лоҳутӣ, рӯ ба рӯи собиқ бозори Шоҳмансур",
+    "address": "кӯчаи Лоҳутӣ, рӯ ба рӯи собиқ бозори Шоҳмансур",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79978,
+      38.56741
+     ],
+     [
+      68.79978,
+      38.5659
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "112",
+    "number": "93",
+    "name": "№93 — кӯчаи Дӯстии халқҳо (ру ба руи Ресторани Мерве)",
+    "address": "кӯчаи Дӯстии халқҳо (ру ба руи Ресторани Мерве)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 40,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80187,
+      38.5784
+     ],
+     [
+      68.80271,
+      38.57756
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "79",
+    "number": "3077",
+    "name": "№3077 — кӯчаи Мирзо Турсунзода (Меҳмонхонаи Азия Гранд)",
+    "address": "кӯчаи Мирзо Турсунзода (Меҳмонхонаи Азия Гранд)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 21,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79441,
+      38.57385
+     ],
+     [
+      68.79572,
+      38.57265
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "80",
+    "number": "1011",
+    "name": "№1011 — кӯчаи Пӯлодӣ 16 (Мағозаи Иклима)",
+    "address": "кӯчаи Пӯлодӣ 16 (Мағозаи Иклима)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7959,
+      38.57264
+     ],
+     [
+      68.79663,
+      38.57312
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "108",
+    "number": "3030",
+    "name": "№3030 — кӯчаи Дӯстии халқҳо (Ресторани Роҳат 2019)",
+    "address": "кӯчаи Дӯстии халқҳо (Ресторани Роҳат 2019)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80151,
+      38.57837
+     ],
+     [
+      68.80234,
+      38.5776
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "109",
+    "number": "92",
+    "name": "№92 — кӯчаи Дӯстии халқҳо (Ресторани Бухоро)",
+    "address": "кӯчаи Дӯстии халқҳо (Ресторани Бухоро)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.8024,
+      38.57751
+     ],
+     [
+      68.80294,
+      38.577
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "110",
+    "number": "90",
+    "name": "№90 — кӯчаи Дӯстии халқҳо (Ресторани Баҳори аҷам)",
+    "address": "кӯчаи Дӯстии халқҳо (Ресторани Баҳори аҷам)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80302,
+      38.57689
+     ],
+     [
+      68.80411,
+      38.5759
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "101",
+    "number": "3049",
+    "name": "№3049 — кӯчаи Шевченко 34 (Ресторан \"Point\")",
+    "address": "кӯчаи Шевченко 34 (Ресторан \"Point\")",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78403,
+      38.56745
+     ],
+     [
+      68.78456,
+      38.56597
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "102",
+    "number": "3059",
+    "name": "№3059 — кӯчаи Шевченко (Кафе Минутка)",
+    "address": "кӯчаи Шевченко (Кафе Минутка)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.78375,
+      38.5674
+     ],
+     [
+      68.78437,
+      38.56571
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "84",
+    "number": "3056",
+    "name": "№3056 — кӯчаи Бухоро 82 (ру ба руи Маркази саломатии №13)",
+    "address": "кӯчаи Бухоро 82 (ру ба руи Маркази саломатии №13)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79223,
+      38.57342
+     ],
+     [
+      68.79287,
+      38.57381
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "77",
+    "number": "1009",
+    "name": "№1009 — кӯчаи Мирзо Турсунзода 5 (ОВИР)",
+    "address": "кӯчаи Мирзо Турсунзода 5 (ОВИР)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79662,
+      38.57176
+     ],
+     [
+      68.79739,
+      38.57106
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "74",
+    "number": "3046",
+    "name": "№3046 — кӯчаи Беҳзод (назди боғи Алишер Навоӣ)",
+    "address": "кӯчаи Беҳзод (назди боғи Алишер Навоӣ)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 18,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79816,
+      38.57078
+     ],
+     [
+      68.79906,
+      38.5714
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "71",
+    "number": "3036",
+    "name": "№3036 — кӯчаи Мирзо Турсунзода (ру ба руи боғи Алишер Навоӣ)",
+    "address": "кӯчаи Мирзо Турсунзода (ру ба руи боғи Алишер Навоӣ)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 16,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79797,
+      38.57031
+     ],
+     [
+      68.79901,
+      38.56933
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "51",
+    "number": "3047",
+    "name": "№3047 — кӯчаи Лохутӣ, рӯ ба рӯи МС Гелос",
+    "address": "кӯчаи Лохутӣ, рӯ ба рӯи МС Гелос",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79979,
+      38.56519
+     ],
+     [
+      68.79979,
+      38.56348
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "54",
+    "number": "3031",
+    "name": "№3031 — кучаи Хусрав Деҳлавӣ (ру ба руи Мактаби №65)",
+    "address": "кучаи Хусрав Деҳлавӣ (ру ба руи Мактаби №65)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.80031,
+      38.56562
+     ],
+     [
+      68.80194,
+      38.56562
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "58",
+    "number": "3034",
+    "name": "№3034 — кучаи Нисор Муҳаммад (назди Боғи Куруши кабир)",
+    "address": "кучаи Нисор Муҳаммад (назди Боғи Куруши кабир)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 22,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79497,
+      38.56783
+     ],
+     [
+      68.79671,
+      38.56783
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "59",
+    "number": "3020",
+    "name": "№3020 — кучаи Нисор Муҳаммад 6/1 (ру ба руи МС Волна)",
+    "address": "кучаи Нисор Муҳаммад 6/1 (ру ба руи МС Волна)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79736,
+      38.5677
+     ],
+     [
+      68.79941,
+      38.5677
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "60",
+    "number": "3023",
+    "name": "№3023 — кучаи Нисор Муҳаммад 1/1 (МС Волна)",
+    "address": "кучаи Нисор Муҳаммад 1/1 (МС Волна)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79735,
+      38.56786
+     ],
+     [
+      68.7978,
+      38.56787
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "61",
+    "number": "97",
+    "name": "№97 — кучаи Нисор Муҳаммад 3/1 (МС Волна)",
+    "address": "кучаи Нисор Муҳаммад 3/1 (МС Волна)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79801,
+      38.56786
+     ],
+     [
+      68.79853,
+      38.56786
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "64",
+    "number": "3021",
+    "name": "№3021 — кӯчаи Нисор Муҳаммад 5/1 (Авиакасса)",
+    "address": "кӯчаи Нисор Муҳаммад 5/1 (Авиакасса)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79877,
+      38.56786
+     ],
+     [
+      68.7993,
+      38.56786
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "65",
+    "number": "3019",
+    "name": "№3019 — хиёбони Рудакӣ, 28 (ру ба руи театри Опера ва балет)",
+    "address": "хиёбони Рудакӣ, 28 (ру ба руи театри Опера ва балет)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79385,
+      38.56841
+     ],
+     [
+      68.79436,
+      38.56793
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "66",
+    "number": "3024",
+    "name": "№3024 — хиёбони Рудакӣ, 30 (Ошхонаи Союз)",
+    "address": "хиёбони Рудакӣ, 30 (Ошхонаи Союз)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79321,
+      38.56829
+     ],
+     [
+      68.79356,
+      38.56851
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "6",
+    "number": "3005",
+    "name": "№3005 — кӯч. Назаршоев (ру ба руи бозори Рохи охан)",
+    "address": "кӯч. Назаршоев (ру ба руи бозори Рохи охан)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 30,
+    "places_disabled": 2
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79901506214243,
+      38.55830212707827
+     ],
+     [
+      68.79715638611326,
+      38.55813601981699
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "7",
+    "number": "3006",
+    "name": "№3006 — кӯч.  Рудаки",
+    "address": "кӯч.  Рудаки",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 16,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79981883473229,
+      38.558435196839966
+     ],
+     [
+      68.79972952307455,
+      38.55956989170987
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "8",
+    "number": "3007",
+    "name": "№3007 — кӯч.  Рудаки (Точиктрансгаз)",
+    "address": "кӯч.  Рудаки (Точиктрансгаз)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79972102519552,
+      38.559667732638125
+     ],
+     [
+      68.79961860835323,
+      38.560827484547566
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "9",
+    "number": "3008",
+    "name": "№3008 — кӯч.  Рудаки (наздикии истгохи Садбарг)",
+    "address": "кӯч.  Рудаки (наздикии истгохи Садбарг)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 11,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7996059270776,
+      38.56091728930267
+     ],
+     [
+      68.79953082522478,
+      38.56191981186999
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "10",
+    "number": "3009",
+    "name": "№3009 — кӯч.  Рудаки (Мехмонхонаи Душанбе)",
+    "address": "кӯч.  Рудаки (Мехмонхонаи Душанбе)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.79893838549006,
+      38.56200741220655
+     ],
+     [
+      68.79900059900297,
+      38.56073034488297
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "11",
+    "number": "3010",
+    "name": "№3010 — кӯч.  Рудаки (Амонатбонк)",
+    "address": "кӯч.  Рудаки (Амонатбонк)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7989953355714,
+      38.56063093320858
+     ],
+     [
+      68.79908175096773,
+      38.55959914063579
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "12",
+    "number": "3011",
+    "name": "№3011 — кӯч.  Рудаки (Бонки Эсхата)",
+    "address": "кӯч.  Рудаки (Бонки Эсхата)",
+    "district": "н. Шохмансур",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7991013873518,
+      38.55949198668772
+     ],
+     [
+      68.79920691480919,
+      38.558293777977504
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "211",
+    "number": "5040",
+    "name": "№5040 — хиёбони Неъмат Қарабоев (рӯ ба рӯи беморхонаи Истиқлол)",
+    "address": "хиёбони Неъмат Қарабоев (рӯ ба рӯи беморхонаи Истиқлол)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 22,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76169,
+      38.53552
+     ],
+     [
+      68.76168,
+      38.53367
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "212",
+    "number": "5041",
+    "name": "№5041 — хиёбони Неъмат Қарабоев (Беморхонаи Истиқлол)",
+    "address": "хиёбони Неъмат Қарабоев (Беморхонаи Истиқлол)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 16,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76224,
+      38.53548
+     ],
+     [
+      68.76222,
+      38.53422
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "213",
+    "number": "5042",
+    "name": "№5042 — кӯчаи Деҳоти (ру ба руи Раёсати кор бо ҷавонон)",
+    "address": "кӯчаи Деҳоти (ру ба руи Раёсати кор бо ҷавонон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76242,
+      38.53292
+     ],
+     [
+      68.76541,
+      38.5329
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "216",
+    "number": "5043",
+    "name": "№5043 — хиёбони Неъмат Қарабоев (назди мағозаи хуроквории Нур)",
+    "address": "хиёбони Неъмат Қарабоев (назди мағозаи хуроквории Нур)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76218,
+      38.53064
+     ],
+     [
+      68.76218,
+      38.52932
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "217",
+    "number": "5044",
+    "name": "№5044 — хиёбони Абдураҳмони Ҷомӣ (назди маркази савдои Содот)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (назди маркази савдои Содот)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 17,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76305,
+      38.52512
+     ],
+     [
+      68.76413,
+      38.52513
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "218",
+    "number": "5045",
+    "name": "№5045 — хиёбони Абдураҳмони Ҷомӣ (назди тарабхонаи Сафо)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (назди тарабхонаи Сафо)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 17,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76448,
+      38.52477
+     ],
+     [
+      68.76558,
+      38.52477
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "219",
+    "number": "165",
+    "name": "№165 — хиёбони Абдураҳмони Ҷомӣ (назди KFC)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (назди KFC)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75832,
+      38.52482
+     ],
+     [
+      68.75903,
+      38.52481
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "220",
+    "number": "3047",
+    "name": "№3047 — хиёбони Абдураҳмони Ҷомӣ (тарабхонаи Истаравшан)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (тарабхонаи Истаравшан)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75675,
+      38.5248
+     ],
+     [
+      68.75775,
+      38.52481
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "221",
+    "number": "5048",
+    "name": "№5048 — хиёбони Абдураҳмони Ҷомӣ (ру баруи тарабхонаи Истаравшан)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (ру баруи тарабхонаи Истаравшан)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75666,
+      38.52511
+     ],
+     [
+      68.75742,
+      38.52512
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "222",
+    "number": "160",
+    "name": "№160 — хиёбони Абдураҳмони Ҷомӣ (тарабхонаи Pizza Don)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (тарабхонаи Pizza Don)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75257,
+      38.52554
+     ],
+     [
+      68.75546,
+      38.5248
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "223",
+    "number": "5050",
+    "name": "№5050 — хиёбони Абдураҳмони Ҷомӣ (Донишгоҳи байналмилалии cайёҳӣ ва cоҳибкории Тоҷикистон)",
+    "address": "хиёбони Абдураҳмони Ҷомӣ (Донишгоҳи байналмилалии cайёҳӣ ва cоҳибкории Тоҷикистон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 35,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75359,
+      38.52558
+     ],
+     [
+      68.75619,
+      38.5251
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "190",
+    "number": "131",
+    "name": "№131 — хиёбони Неъмат Қарабоев 21 (Ресторани Ҷоми Порсо)",
+    "address": "хиёбони Неъмат Қарабоев 21 (Ресторани Ҷоми Порсо)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 9,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76167,
+      38.55095
+     ],
+     [
+      68.76166,
+      38.55061
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "191",
+    "number": "115",
+    "name": "№115 — хиёбони Неъмат Қарабоев (Аз Арзон Туркия то Магозаи Мадина)",
+    "address": "хиёбони Неъмат Қарабоев (Аз Арзон Туркия то Магозаи Мадина)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76222,
+      38.55115
+     ],
+     [
+      68.76223,
+      38.54889
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "192",
+    "number": "5035",
+    "name": "№5035 — кӯчаи Дилкушо (Маркази савдои БИ-1 то мағозаи Сармо)",
+    "address": "кӯчаи Дилкушо (Маркази савдои БИ-1 то мағозаи Сармо)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75862,
+      38.546
+     ],
+     [
+      68.75859,
+      38.54561
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "181",
+    "number": "120",
+    "name": "№120 — хиёбони Неъмат Қарабоев 7 (Маркази савдои Гулистон)",
+    "address": "хиёбони Неъмат Қарабоев 7 (Маркази савдои Гулистон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76166,
+      38.55618
+     ],
+     [
+      68.76166,
+      38.55541
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "182",
+    "number": "121",
+    "name": "№121 — хиёбони Неъмат Қарабоев 7 (Маркази савдои Гулистон)",
+    "address": "хиёбони Неъмат Қарабоев 7 (Маркази савдои Гулистон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76176,
+      38.55626
+     ],
+     [
+      68.76176,
+      38.55538
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "183",
+    "number": "119",
+    "name": "№119 — хиёбони Неъмат Қарабоев 4 (Кафе М)",
+    "address": "хиёбони Неъмат Қарабоев 4 (Кафе М)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76222,
+      38.55628
+     ],
+     [
+      68.76223,
+      38.55535
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "184",
+    "number": "5028",
+    "name": "№5028 — хиёбони Неъмат Қарабоев 7А (Маркази савдои Гулистон)",
+    "address": "хиёбони Неъмат Қарабоев 7А (Маркази савдои Гулистон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 14,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "185",
+    "number": "5028",
+    "name": "№5028 — хиёбони Неъмат Қарабоев 7А (Маркази савдои Гулистон)",
+    "address": "хиёбони Неъмат Қарабоев 7А (Маркази савдои Гулистон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      0.0,
+      0.0
+     ],
+     [
+      0.0,
+      0.0
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "186",
+    "number": "116",
+    "name": "№116 — хиёбони Неъмат Қарабоев 6 (Амонатбонк)",
+    "address": "хиёбони Неъмат Қарабоев 6 (Амонатбонк)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76222,
+      38.55512
+     ],
+     [
+      68.76223,
+      38.55416
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "187",
+    "number": "121",
+    "name": "№121 — кӯчаи Мушфиқӣ (гардиши мағозаи Дирам)",
+    "address": "кӯчаи Мушфиқӣ (гардиши мағозаи Дирам)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 22,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76004,
+      38.55409
+     ],
+     [
+      68.76102,
+      38.55402
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "233",
+    "number": "153",
+    "name": "№153 — Хиёбони Неъмат Қарабоев",
+    "address": "Хиёбони Неъмат Қарабоев",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76172,
+      38.51583
+     ],
+     [
+      68.76167,
+      38.51218
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "194",
+    "number": "138",
+    "name": "№138 — хиёбони Неъмат Қарабоев (Маркази савдои Сиёвуш)",
+    "address": "хиёбони Неъмат Қарабоев (Маркази савдои Сиёвуш)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 17,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76171,
+      38.53948
+     ],
+     [
+      68.76171,
+      38.53821
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "195",
+    "number": "5036",
+    "name": "№5036 — хиёбони Неъмат Қарабоев (Маркази савдои Шуҳрат)",
+    "address": "хиёбони Неъмат Қарабоев (Маркази савдои Шуҳрат)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76221,
+      38.53945
+     ],
+     [
+      68.76222,
+      38.53885
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "196",
+    "number": "5037",
+    "name": "№5037 — хиёбони Неъмат Қарабоев (Бозори Султони кабир)",
+    "address": "хиёбони Неъмат Қарабоев (Бозори Султони кабир)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76222,
+      38.53873
+     ],
+     [
+      68.76222,
+      38.53818
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "197",
+    "number": "5037",
+    "name": "№5037 — хиёбони Неъмат Қарабоев (Беморхонаи Истиқлол)",
+    "address": "хиёбони Неъмат Қарабоев (Беморхонаи Истиқлол)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 13,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76222,
+      38.53687
+     ],
+     [
+      68.76223,
+      38.53618
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "198",
+    "number": "137",
+    "name": "№137 — хиёбони Неъмат Қарабоев (Маркази савдои Хуросон)",
+    "address": "хиёбони Неъмат Қарабоев (Маркази савдои Хуросон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76162,
+      38.53722
+     ],
+     [
+      68.76162,
+      38.53628
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "199",
+    "number": "136",
+    "name": "№136 — хиёбони Неъмат Қарабоев (Маркази савдои Хуросон)",
+    "address": "хиёбони Неъмат Қарабоев (Маркази савдои Хуросон)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7617,
+      38.5372
+     ],
+     [
+      68.7617,
+      38.53625
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "249",
+    "number": "132",
+    "name": "№132 — Хиёбони Қарабоев ,(Мушфиқи 61)",
+    "address": "Хиёбони Қарабоев ,(Мушфиқи 61)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76174,
+      38.55373
+     ],
+     [
+      68.76174,
+      38.5528
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "250",
+    "number": "129",
+    "name": "№129 — Хиёбони Неъмат Қарабоев (энсиклопедияи тоҷик)",
+    "address": "Хиёбони Неъмат Қарабоев (энсиклопедияи тоҷик)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76175,
+      38.55271
+     ],
+     [
+      68.76175,
+      38.55163
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "251",
+    "number": "117",
+    "name": "№117 — Хиёбони Неъмат Қарабоев (ру ба руи мактаби №28)",
+    "address": "Хиёбони Неъмат Қарабоев (ру ба руи мактаби №28)",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 7,
+    "places_disabled": 0
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76227,
+      38.54855
+     ],
+     [
+      68.76226,
+      38.54782
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "254",
+    "number": "3207",
+    "name": "№3207 — Кучаи Абулқосим Фирдавсӣ",
+    "address": "Кучаи Абулқосим Фирдавсӣ",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75897,
+      38.51801
+     ],
+     [
+      68.76025,
+      38.51802
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "255",
+    "number": "3225",
+    "name": "№3225 — Кучаи Фирдавсӣ (ру ба  руи ошхонаи Ҳоҷиён )",
+    "address": "Кучаи Фирдавсӣ (ру ба  руи ошхонаи Ҳоҷиён )",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75877,
+      38.51782
+     ],
+     [
+      68.76028,
+      38.51782
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "257",
+    "number": "3238",
+    "name": "№3238 — Кучаи Фирдавсӣ (назди супермаркети Суғдиён )",
+    "address": "Кучаи Фирдавсӣ (назди супермаркети Суғдиён )",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7629,
+      38.51783
+     ],
+     [
+      68.76422,
+      38.51784
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "237",
+    "number": "155",
+    "name": "№155 — Хиёбони Неъмат Қарабоев",
+    "address": "Хиёбони Неъмат Қарабоев",
+    "district": "н. Фирдавсӣ",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.76226,
+      38.5156
+     ],
+     [
+      68.76225,
+      38.51753
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "235",
+    "number": "143",
+    "name": "№143 — хиёбони Абуалӣ ибни Сино (филиали Мегафон)",
+    "address": "хиёбони Абуалӣ ибни Сино (филиали Мегафон)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75499,
+      38.56577
+     ],
+     [
+      68.75501,
+      38.56464
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "236",
+    "number": "144",
+    "name": "№144 — хиёбони Абуалӣ ибни Сино (филиали Амонатбонк))",
+    "address": "хиёбони Абуалӣ ибни Сино (филиали Амонатбонк))",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 8,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75493,
+      38.56597
+     ],
+     [
+      68.75493,
+      38.56693
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "308",
+    "number": "3344",
+    "name": "№3344 — Хиёбони А.Сино (профсоюз)",
+    "address": "Хиёбони А.Сино (профсоюз)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75513,
+      38.56065
+     ],
+     [
+      68.75515,
+      38.56026
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "303",
+    "number": "3020",
+    "name": "№3020 — кӯчаи Шамси (миларация)",
+    "address": "кӯчаи Шамси (миларация)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 0,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7468,
+      38.57728
+     ],
+     [
+      68.74818,
+      38.5773
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "165",
+    "number": "140",
+    "name": "№140 — кӯчаи Ҷаббор Расулов (Фабрикаи Ширин)",
+    "address": "кӯчаи Ҷаббор Расулов (Фабрикаи Ширин)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74082,
+      38.56328
+     ],
+     [
+      68.7408,
+      38.56265
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "166",
+    "number": "184",
+    "name": "№184 — кӯчаи Ҷаббор Расулов (Фабрикаи Ширин)",
+    "address": "кӯчаи Ҷаббор Расулов (Фабрикаи Ширин)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 19,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74079,
+      38.56251
+     ],
+     [
+      68.7408,
+      38.56185
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "167",
+    "number": "185",
+    "name": "№185 — кӯчаи Ҷаббор Расулов 34 (Фабрикаи \"Шири Душанбе\")",
+    "address": "кӯчаи Ҷаббор Расулов 34 (Фабрикаи \"Шири Душанбе\")",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74166,
+      38.56033
+     ],
+     [
+      68.74168,
+      38.55954
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "168",
+    "number": "5016",
+    "name": "№5016 — кӯчаи Ҷаббор Расулов (Китайская стена)",
+    "address": "кӯчаи Ҷаббор Расулов (Китайская стена)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7416,
+      38.55509
+     ],
+     [
+      68.74161,
+      38.55426
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "169",
+    "number": "5016",
+    "name": "№5016 — кӯчаи Ҷаббор Расулов 55/5 (Китайская стена)",
+    "address": "кӯчаи Ҷаббор Расулов 55/5 (Китайская стена)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7416,
+      38.55371
+     ],
+     [
+      68.7416,
+      38.55323
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "170",
+    "number": "5017",
+    "name": "№5017 — хиёбони Ҷаббор Расулов (Заправкаи Аллат ГАИ)",
+    "address": "хиёбони Ҷаббор Расулов (Заправкаи Аллат ГАИ)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74072,
+      38.55246
+     ],
+     [
+      68.74073,
+      38.55215
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "171",
+    "number": "5019",
+    "name": "№5019 — хиёбони Ҷаббор Расулов 55/1 (Маркази савдои техникии Волна)",
+    "address": "хиёбони Ҷаббор Расулов 55/1 (Маркази савдои техникии Волна)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74158,
+      38.55261
+     ],
+     [
+      68.74158,
+      38.55214
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "172",
+    "number": "5019",
+    "name": "№5019 — хиёбони Ҷаббор Расулов 57/1 (Кафе Марис Абель)",
+    "address": "хиёбони Ҷаббор Расулов 57/1 (Кафе Марис Абель)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74162,
+      38.55162
+     ],
+     [
+      68.74162,
+      38.55113
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "173",
+    "number": "130",
+    "name": "№130 — хиёбони Ҷаббор Расулов (Маҳаллаи 33)",
+    "address": "хиёбони Ҷаббор Расулов (Маҳаллаи 33)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 12,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74199,
+      38.55029
+     ],
+     [
+      68.74241,
+      38.5503
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "174",
+    "number": "139",
+    "name": "№139 — хиёбони Ҷаббор Расулов (Маҳаллаи 33)",
+    "address": "хиёбони Ҷаббор Расулов (Маҳаллаи 33)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74255,
+      38.55036
+     ],
+     [
+      68.74179,
+      38.55035
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "176",
+    "number": "5023",
+    "name": "№5023 — хиёбони Ҷаббор Расулов 67 (Маҳаллаи 33)",
+    "address": "хиёбони Ҷаббор Расулов 67 (Маҳаллаи 33)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74158,
+      38.54844
+     ],
+     [
+      68.74157,
+      38.54789
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "177",
+    "number": "5024",
+    "name": "№5024 — хиёбони Ҷаббор Расулов (Лицей Умари Хайём)",
+    "address": "хиёбони Ҷаббор Расулов (Лицей Умари Хайём)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74153,
+      38.5459
+     ],
+     [
+      68.74152,
+      38.54486
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "178",
+    "number": "5025",
+    "name": "№5025 — хиёбони Ҷаббор Расулов (Доарз)",
+    "address": "хиёбони Ҷаббор Расулов (Доарз)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7408,
+      38.54347
+     ],
+     [
+      68.74076,
+      38.54227
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "179",
+    "number": "5026",
+    "name": "№5026 — хиёбони Абуали ибни Сино (Беморхонаи Қараболо ру ба руи Донишгоҳи тиббӣ)",
+    "address": "хиёбони Абуали ибни Сино (Беморхонаи Қараболо ру ба руи Донишгоҳи тиббӣ)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 10,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75525,
+      38.5814
+     ],
+     [
+      68.75513,
+      38.5779
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "180",
+    "number": "5026",
+    "name": "№5026 — кӯчаи Раҳмон Набиев 20/4 (Суди Олии Ҷумҳурии Тоҷикистон)",
+    "address": "кӯчаи Раҳмон Набиев 20/4 (Суди Олии Ҷумҳурии Тоҷикистон)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 17,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.75865,
+      38.55814
+     ],
+     [
+      68.76023,
+      38.55814
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "156",
+    "number": "5005",
+    "name": "№5005 — кӯчаи Алишер Навоӣ (Нуқтаи сузишвори Шеройл)",
+    "address": "кӯчаи Алишер Навоӣ (Нуқтаи сузишвори Шеройл)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 25,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.72629,
+      38.58909
+     ],
+     [
+      68.72364,
+      38.58858
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "161",
+    "number": "111",
+    "name": "№111 — кӯчаи Шамсӣ 23 (Маркази савдои Саодат)",
+    "address": "кӯчаи Шамсӣ 23 (Маркази савдои Саодат)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 20,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.74154,
+      38.58076
+     ],
+     [
+      68.74151,
+      38.57958
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "158",
+    "number": "5007",
+    "name": "№5007 — кӯчаи Алишер Навоӣ (ру ба руи Бозорчаи Зарафшон)",
+    "address": "кӯчаи Алишер Навоӣ (ру ба руи Бозорчаи Зарафшон)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 11,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.72115,
+      38.58817
+     ],
+     [
+      68.71957,
+      38.58816
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "151",
+    "number": "3244",
+    "name": "№3244 — кӯчаи Навоӣ (ру ба руи масчиди Мехкалон назди Магозаи Истамбул)",
+    "address": "кӯчаи Навоӣ (ру ба руи масчиди Мехкалон назди Магозаи Истамбул)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 9,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.73325,
+      38.58982
+     ],
+     [
+      68.73328,
+      38.58941
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "152",
+    "number": "5002",
+    "name": "№5002 — кӯчаи Алишер Навоӣ (Масчиди Мехкалон)",
+    "address": "кӯчаи Алишер Навоӣ (Масчиди Мехкалон)",
+    "district": "н. Сино",
+    "city": "Душанбе",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 17,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.73255,
+      38.59038
+     ],
+     [
+      68.731,
+      38.59002
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "317",
+    "number": "3001",
+    "name": "№3001 — н. Рӯдакӣ, кӯчаи И. Сомонӣ, рӯ ба рӯи мағозаи техникаи Умарҷон",
+    "address": "н. Рӯдакӣ, кӯчаи И. Сомонӣ, рӯ ба рӯи мағозаи техникаи Умарҷон",
+    "district": "н. Рӯдакӣ",
+    "city": "н. Рӯдакӣ",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.7799,
+      38.44382
+     ],
+     [
+      68.78083,
+      38.44432
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "318",
+    "number": "3001",
+    "name": "№3001 — Н. Рӯдакӣ, кӯчаи Исмоили Сомонӣ, назди ҳайкали А. Рӯдакӣ",
+    "address": "Н. Рӯдакӣ, кӯчаи Исмоили Сомонӣ, назди ҳайкали А. Рӯдакӣ",
+    "district": "н. Рӯдакӣ",
+    "city": "н. Рӯдакӣ",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 15,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77575,
+      38.44177
+     ],
+     [
+      68.77643,
+      38.44216
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "319",
+    "number": "3001",
+    "name": "№3001 — Н. Рӯдакӣ, кӯчаи Исмоили Сомонӣ, назди бонки Эсхата",
+    "address": "Н. Рӯдакӣ, кӯчаи Исмоили Сомонӣ, назди бонки Эсхата",
+    "district": "н. Рӯдакӣ",
+    "city": "н. Рӯдакӣ",
+    "price_per_hour": 3,
+    "opens_min": 420,
+    "closes_min": 1320,
+    "places": 16,
+    "places_disabled": 1
+   },
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      68.77694,
+      38.44239
+     ],
+     [
+      68.77734,
+      38.4426
+     ]
+    ]
+   }
+  }
+ ]
+}
