@@ -25,10 +25,16 @@ fi
 
 echo "== Пользователь и код =="
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
-git config --global --get-all safe.directory | grep -qx "$APP_DIR" || git config --global --add safe.directory "$APP_DIR"
+grep -qx "$APP_DIR" <<<"$(git config --global --get-all safe.directory || true)" || git config --global --add safe.directory "$APP_DIR"
 if [ -f /root/.ssh/neruparking_deploy ] && [ -z "${NERU_PULLED:-}" ]; then
   before=$(sha256sum "$APP_DIR/deploy/install.sh")
-  GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy" git -C "$APP_DIR" pull --ff-only || echo "  git pull не удался — продолжаю с текущим кодом"
+  # Не git pull: он ломается, если для ветки настроено несколько источников слияния.
+  if GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy" git -C "$APP_DIR" fetch -q origin main \
+     && git -C "$APP_DIR" merge -q --ff-only FETCH_HEAD; then
+    echo "  код: $(git -C "$APP_DIR" log -1 --format='%h %s')"
+  else
+    echo "  ⚠ не удалось обновить код — продолжаю с текущим"
+  fi
   if [ "$before" != "$(sha256sum "$APP_DIR/deploy/install.sh")" ]; then
     echo "  скрипт установки обновился — перезапускаю его"
     NERU_PULLED=1 exec bash "$APP_DIR/deploy/install.sh" "$@"
@@ -39,7 +45,7 @@ python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt
 
 echo "== Настройки (.env) =="
-port_free() { ! ss -ltnH | awk '{print $4}' | grep -qE ":$1\$"; }
+port_free() { ! grep -qE ":$1\$" <<<"$(ss -ltnH | awk '{print $4}')"; }
 if [ ! -f .env ]; then
   read -r -p "Токен бота от BotFather: " BOT_TOKEN
   PORT=8081
@@ -65,10 +71,12 @@ echo "== Служба systemd =="
 cp deploy/neruparking.service /etc/systemd/system/$SERVICE.service
 systemctl daemon-reload
 systemctl enable -q $SERVICE
+started=$(date "+%Y-%m-%d %H:%M:%S")
 systemctl restart $SERVICE
 ok=""
 for _ in $(seq 1 15); do
-  if journalctl -u $SERVICE -n 30 --no-pager | grep -q "Run polling"; then ok=1; break; fi
+  # grep по переменной, а не через |: с pipefail «grep -q | ...» даёт ложную ошибку
+  if grep -q "Run polling" <<<"$(journalctl -u $SERVICE --since "$started" --no-pager)"; then ok=1; break; fi
   sleep 2
 done
 if [ -n "$ok" ]; then
@@ -97,7 +105,7 @@ if command -v nginx >/dev/null && systemctl is-active -q nginx; then
              location / { proxy_pass http://127.0.0.1:$PORT; proxy_set_header Host \$host; } }
   и получите сертификат: certbot --nginx -d $DOMAIN
 EOF
-elif command -v docker >/dev/null && docker ps --format '{{.Image}} {{.Ports}}' | grep -qE 'caddy.*:443->'; then
+elif command -v docker >/dev/null && grep -qE 'caddy.*:443->' <<<"$(docker ps --format '{{.Image}} {{.Ports}}')"; then
   echo "  Порты 80/443 держит Caddy в Docker — подключаю сайт к нему"
   bash "$APP_DIR/deploy/connect-docker-caddy.sh" || echo "  ⚠ не удалось подключить к Caddy в Docker, см. сообщения выше"
 elif ! command -v caddy >/dev/null && { ! port_free 80 || ! port_free 443; }; then
@@ -118,7 +126,7 @@ else
   fi
   systemctl enable -q caddy
   systemctl reload caddy || systemctl restart caddy
-  command -v ufw >/dev/null && ufw status | grep -q "Status: active" && ufw allow 80,443/tcp >/dev/null || true
+  command -v ufw >/dev/null && grep -q "Status: active" <<<"$(ufw status)" && ufw allow 80,443/tcp >/dev/null || true
   echo "  ждём сертификат..."
   for _ in $(seq 1 20); do curl -fsS "https://$DOMAIN/health" >/dev/null 2>&1 && break; sleep 3; done
   if curl -fsS "https://$DOMAIN/health" >/dev/null 2>&1; then echo "  HTTPS работает"; else echo "  ⚠ https://$DOMAIN/health пока не отвечает (проверьте файрвол Hetzner: порты 80 и 443)"; fi
