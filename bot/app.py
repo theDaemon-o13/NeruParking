@@ -29,6 +29,20 @@ from . import tariff
 from .storage import Storage
 from .zones import find_zone, find_zone_by_id, load_zones
 
+def _load_dotenv() -> None:
+    """Читает .env из корня проекта (файл в .gitignore). Переменные окружения важнее."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    if not os.path.exists(path):
+        return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
+
 TZ = ZoneInfo("Asia/Dushanbe")
 REMIND_BEFORE_DEADLINE = timedelta(hours=1)  # итог за день — в 22:00, когда платное время кончилось
 
