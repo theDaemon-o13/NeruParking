@@ -31,6 +31,13 @@ CREATE TABLE IF NOT EXISTS charges (      -- раскладка стоимост
     day        TEXT NOT NULL,
     amount     INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS payments (    -- оплаты, которые пользователь сам отметил в мини-приложении
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    chat_id    INTEGER NOT NULL,
+    day        TEXT NOT NULL,             -- за какой день оплата
+    amount     REAL NOT NULL,             -- сомони
+    created_ts TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS daily_notices (
     chat_id INTEGER NOT NULL,
     day     TEXT NOT NULL,
@@ -109,6 +116,46 @@ class Storage:
         return self.db.execute(
             "SELECT * FROM sessions WHERE chat_id=? AND day=? ORDER BY start_ts",
             (chat_id, day.isoformat()),
+        ).fetchall()
+
+    # --- оплаты и отчёты ---
+    def add_payment(self, chat_id: int, day: date, amount: float, ts: datetime) -> int:
+        cur = self.db.execute(
+            "INSERT INTO payments (chat_id, day, amount, created_ts) VALUES (?,?,?,?)",
+            (chat_id, day.isoformat(), round(amount, 2), ts.isoformat()),
+        )
+        self.db.commit()
+        return cur.lastrowid
+
+    def delete_payment(self, chat_id: int, payment_id: int) -> bool:
+        cur = self.db.execute("DELETE FROM payments WHERE id=? AND chat_id=?", (payment_id, chat_id))
+        self.db.commit()
+        return cur.rowcount > 0
+
+    def payments_on_day(self, chat_id: int, day: date):
+        return self.db.execute(
+            "SELECT * FROM payments WHERE chat_id=? AND day=? ORDER BY created_ts",
+            (chat_id, day.isoformat()),
+        ).fetchall()
+
+    def paid_by_day(self, chat_id: int, first: date, last: date) -> dict:
+        rows = self.db.execute(
+            "SELECT day, SUM(amount) s FROM payments WHERE chat_id=? AND day BETWEEN ? AND ? GROUP BY day",
+            (chat_id, first.isoformat(), last.isoformat()),
+        )
+        return {date.fromisoformat(r["day"]): round(r["s"], 2) for r in rows}
+
+    def charged_by_day(self, chat_id: int, first: date, last: date) -> dict:
+        rows = self.db.execute(
+            "SELECT day, SUM(amount) s FROM charges WHERE chat_id=? AND day BETWEEN ? AND ? GROUP BY day",
+            (chat_id, first.isoformat(), last.isoformat()),
+        )
+        return {date.fromisoformat(r["day"]): r["s"] for r in rows}
+
+    def sessions_between(self, chat_id: int, first: date, last: date):
+        return self.db.execute(
+            "SELECT * FROM sessions WHERE chat_id=? AND day BETWEEN ? AND ? ORDER BY start_ts",
+            (chat_id, first.isoformat(), last.isoformat()),
         ).fetchall()
 
     def users(self):
