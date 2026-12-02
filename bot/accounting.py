@@ -103,3 +103,25 @@ def week_report(store, zones, chat_id: int, today: date, at: datetime, days: int
         },
         "top_zones": [{"zone": z, "count": c} for z, c in zone_counts.most_common(3)],
     }
+
+
+def active_session(store, zones, chat_id: int, at: datetime) -> dict | None:
+    """Идущая стоянка для карточки «Сейчас» в Кабинете."""
+    s = store.open_session(chat_id)
+    if not s:
+        return None
+    start = datetime.fromisoformat(s["start_ts"])
+    rate = zone_rate(s["zone_id"], zones)
+    free_end = tariff.free_until(start, bool(s["is_unique"]), rate)
+    paid_from = tariff.first_paid_moment(start, rate)
+    return {
+        "start": s["start_ts"][11:16],
+        "since_day": s["start_ts"][:10],
+        "zone": s["zone_name"] or "",
+        "minutes": int((max(at, start) - start).total_seconds() // 60),
+        "cost": session_cost_at(s, zones, at).total,
+        "free_until": free_end.strftime("%H:%M") if free_end and at < free_end else None,
+        "paid_from": paid_from.strftime("%H:%M") if at < paid_from else None,
+        "hours": rate.hours_text(),
+        "price": rate.price_per_hour,
+    }

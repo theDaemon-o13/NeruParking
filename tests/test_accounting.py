@@ -53,6 +53,8 @@ def test_day_summary_charged_paid_due():
     d = accounting.day_summary(st, ZONES, 1, NOW.date(), NOW)
     assert (d["paid"], d["due"], d["overpaid"]) == (6, 3, 0)
     assert [s["running"] for s in d["sessions"]] == [False, True]
+    a = accounting.active_session(st, ZONES, 1, NOW)
+    assert a["start"] == "14:00" and a["cost"] == 3 and a["minutes"] == 60 and a["free_until"] is None
 
 
 def test_overpay_does_not_cover_other_days():

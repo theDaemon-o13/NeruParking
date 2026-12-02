@@ -59,6 +59,8 @@ def _report(store, zones, chat_id, at) -> dict:
     today = at.date()
     return {
         "ok": True,
+        "now": at.strftime("%H:%M"),
+        "active": accounting.active_session(store, zones, chat_id, at),
         "today": accounting.day_summary(store, zones, chat_id, today, at),
         "week": accounting.week_report(store, zones, chat_id, today, at),
     }
