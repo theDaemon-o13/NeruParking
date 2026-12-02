@@ -23,8 +23,13 @@ apt-get install -y -qq git python3-venv curl >/dev/null
 echo "== Пользователь и код =="
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
 git config --global --get-all safe.directory | grep -qx "$APP_DIR" || git config --global --add safe.directory "$APP_DIR"
-if [ -f /root/.ssh/neruparking_deploy ]; then
+if [ -f /root/.ssh/neruparking_deploy ] && [ -z "${NERU_PULLED:-}" ]; then
+  before=$(sha256sum "$APP_DIR/deploy/install.sh")
   GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy" git -C "$APP_DIR" pull --ff-only || echo "  git pull не удался — продолжаю с текущим кодом"
+  if [ "$before" != "$(sha256sum "$APP_DIR/deploy/install.sh")" ]; then
+    echo "  скрипт установки обновился — перезапускаю его"
+    NERU_PULLED=1 exec bash "$APP_DIR/deploy/install.sh" "$@"
+  fi
 fi
 python3 -m venv .venv
 .venv/bin/pip install -q --upgrade pip
@@ -58,8 +63,12 @@ cp deploy/neruparking.service /etc/systemd/system/$SERVICE.service
 systemctl daemon-reload
 systemctl enable -q $SERVICE
 systemctl restart $SERVICE
-sleep 5
-if journalctl -u $SERVICE -n 20 --no-pager | grep -q "Run polling"; then
+ok=""
+for _ in $(seq 1 15); do
+  if journalctl -u $SERVICE -n 30 --no-pager | grep -q "Run polling"; then ok=1; break; fi
+  sleep 2
+done
+if [ -n "$ok" ]; then
   echo "  бот запущен и подключился к Телеграму"
 else
   echo "  ⚠ бот не подтвердил подключение, последние строки журнала:"
@@ -74,8 +83,15 @@ if command -v nginx >/dev/null && systemctl is-active -q nginx; then
              location / { proxy_pass http://127.0.0.1:$PORT; proxy_set_header Host \$host; } }
   и получите сертификат: certbot --nginx -d $DOMAIN
 EOF
+elif command -v docker >/dev/null && docker ps --format '{{.Image}} {{.Ports}}' | grep -qE 'caddy.*:443->'; then
+  echo "  Порты 80/443 держит Caddy в Docker — подключаю сайт к нему"
+  bash "$APP_DIR/deploy/connect-docker-caddy.sh" || echo "  ⚠ не удалось подключить к Caddy в Docker, см. сообщения выше"
 elif ! command -v caddy >/dev/null && { ! port_free 80 || ! port_free 443; }; then
-  echo "  Порты 80/443 заняты не Caddy и не nginx — настройте HTTPS для $DOMAIN -> 127.0.0.1:$PORT вручную."
+  echo "  Порты 80/443 заняты не Caddy и не nginx — настройте HTTPS для $DOMAIN -> порт $PORT вручную."
+  if command -v docker >/dev/null; then
+    echo "  Контейнеры Docker с портами 80/443 (скорее всего, это их обратный прокси):"
+    docker ps --format '    {{.Names}}  {{.Image}}  {{.Ports}}' | grep -E ':(80|443)->' || true
+  fi
 else
   command -v caddy >/dev/null || apt-get install -y -qq caddy >/dev/null
   if ! grep -q "$DOMAIN" /etc/caddy/Caddyfile 2>/dev/null; then
