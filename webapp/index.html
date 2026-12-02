@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>NeruParking</title>
+  <title>Бортжурнал</title>
   <!-- Библиотеки лежат на нашем сервере: внешние CDN могут не открываться в WebView Телеграма. -->
   <link rel="stylesheet" href="vendor/leaflet.css">
   <style>
@@ -49,7 +49,7 @@
     /* ------------------------------------------------ экраны */
     .view { position: fixed; inset: 0; display: none; }
     .view.active { display: block; }
-    #view-cabinet { overflow-y: auto; padding: 16px 14px calc(110px + env(safe-area-inset-bottom)); }
+    #view-cabinet, #view-car { overflow-y: auto; padding: 16px 14px calc(110px + env(safe-area-inset-bottom)); }
     #view-map #map { position: absolute; inset: 0; background: #1b1d3a; }
     /* Тёмная тема — тёмная подложка карты (инверсия стандартных плиток OSM) */
     :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(.9) contrast(.9) saturate(.6); }
@@ -58,7 +58,7 @@
     /* ------------------------------------------------ плавающая панель вкладок */
     #tabbar { position: fixed; z-index: 2000; left: 50%; transform: translateX(-50%);
       bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; gap: 4px; padding: 5px; border-radius: 999px; }
-    #tabbar button { display: flex; align-items: center; gap: 7px; padding: 10px 20px; border: 0; border-radius: 999px;
+    #tabbar button { display: flex; align-items: center; gap: 6px; padding: 10px 15px; border: 0; border-radius: 999px;
       background: transparent; color: var(--hint); font: inherit; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
     #tabbar button[aria-selected="true"] { color: var(--text); background: var(--glass-strong);
       box-shadow: inset 0 1px 0 var(--glass-hi), 0 2px 8px rgba(0, 0, 0, .12); }
@@ -111,6 +111,17 @@
     th, td { padding: 6px 4px; text-align: right; border-top: 1px solid var(--line); }
     th:first-child, td:first-child { text-align: left; }
     th { color: var(--hint); font-weight: 500; }
+    .seg { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--field); margin-bottom: 10px; }
+    .seg button { flex: 1; border: 0; border-radius: 10px; padding: 8px; background: transparent; color: var(--hint); font: inherit; font-weight: 600; cursor: pointer; }
+    .seg button[aria-pressed="true"] { background: var(--glass-strong); color: var(--text); box-shadow: inset 0 1px 0 var(--glass-hi); }
+    .check { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; font-size: 14px; }
+    .check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
+    .calc { flex: 1 1 100%; font-size: 13px; color: var(--hint); min-height: 18px; }
+    .grid2 { width: 100%; }
+    .grid2 td, .grid2 th { border-top: 1px solid var(--line); }
+    .grid2 tr:first-child th { border-top: 0; }
+    .level-ok { color: var(--good); } .level-soon { color: #d98c00; } .level-due { color: var(--bad); }
+    :root[data-theme="dark"] .level-soon { color: #ffb547; }
     details summary { cursor: pointer; color: var(--accent); font-size: 14px; margin-top: 10px; }
   </style>
 </head>
@@ -121,11 +132,17 @@
     <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 11h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
   </svg>
   <div id="err" class="glass"></div>
 
   <main class="view active" id="view-cabinet">
     <div id="cabinet" class="muted">Загрузка…</div>
+  </main>
+
+  <main class="view" id="view-car">
+    <div id="car" class="muted">Загрузка…</div>
   </main>
 
   <section class="view" id="view-map">
@@ -135,6 +152,7 @@
 
   <nav id="tabbar" class="glass" role="tablist">
     <button role="tab" aria-selected="true" data-view="cabinet"><svg class="icon"><use href="#i-cabinet"/></svg>Кабинет</button>
+    <button role="tab" aria-selected="false" data-view="car"><svg class="icon"><use href="#i-fuel"/></svg>Авто</button>
     <button role="tab" aria-selected="false" data-view="map"><svg class="icon"><use href="#i-map"/></svg>Карта</button>
   </nav>
 
@@ -169,7 +187,7 @@ const dayLabel = iso => { const d = new Date(iso + 'T12:00:00'); return `${WD[d.
 const duration = m => m < 60 ? `${m} мин` : `${Math.floor(m / 60)} ч ${m % 60} мин`;
 
 // ---------------------------------------------------------------- вкладки
-let map = null, lastReport = null;
+let map = null, lastReport = null, focusFuelOnce = false;
 function openTab(name) {
   document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === name)));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
@@ -177,6 +195,7 @@ function openTab(name) {
   if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
   if (name === 'map') { initMap(); setTimeout(() => map && map.invalidateSize(), 50); }
   if (name === 'cabinet') loadCabinet();
+  if (name === 'car') { loadCar(focusFuelOnce); focusFuelOnce = false; }
 }
 document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('click', () => openTab(b.dataset.view)));
 
@@ -218,7 +237,7 @@ const notify = msg => (tg && tg.showAlert) ? tg.showAlert(msg) : alert(msg);
 
 async function loadCabinet() {
   const box = document.getElementById('cabinet');
-  if (!inTelegram) { box.innerHTML = `<div class="card glass">Кабинет открывается из бота @NeruParkingBot — кнопка «Кабинет».</div>`; box.classList.remove('muted'); return; }
+  if (!inTelegram) { box.innerHTML = `<div class="card glass">Кабинет открывается из бота «Бортжурнал» — кнопка «Кабинет».</div>`; box.classList.remove('muted'); return; }
   try { renderCabinet(await api('GET', '/api/app/report')); }
   catch (e) { box.classList.remove('muted'); box.innerHTML = `<div class="card glass" style="color:var(--bad)">Не удалось загрузить данные: ${esc(e.message)}</div>`; }
 }
@@ -242,6 +261,46 @@ function nowCard(a) {
       <div class="muted" style="margin-top:10px">${esc(a.zone)}</div>
       <div class="muted">${esc(note)} · когда поедете, нажмите «Уехал»</div>
     </div>`;
+}
+
+// Оплата: сервер заполняет форму Неру (номер + сумма) и открывает платёжную страницу DC.
+let payPending = null;
+function payBlock(rep) {
+  if (!rep.pay_amount) return '';
+  if (!rep.plate_raw) return `
+    <form id="plate-form" style="margin-top:14px">
+      <input id="plate" type="text" autocapitalize="characters" placeholder="Госномер, напр. 0101 AA 01" required>
+      <button class="btn" type="submit">Сохранить номер и оплатить</button>
+    </form>`;
+  const confirmBar = payPending ? `
+    <div class="muted" style="margin-top:12px">Оплатили ${payPending} сомони в DC?</div>
+    <form id="paid-form" style="margin-top:6px"><button class="btn" type="submit">Да, записать ${payPending} сомони</button></form>` : '';
+  return `
+    <button class="btn" id="pay-btn" style="margin-top:14px;width:100%">Оплатить ${rep.pay_amount} сомони</button>
+    <div class="muted" style="margin-top:6px">Госномер ${esc(rep.plate)} и сумма подставятся сами — останется ввести карту. Неру принимает суммы, кратные 3 сомони.</div>
+    ${confirmBar}`;
+}
+function bindPay(rep) {
+  const btn = document.getElementById('pay-btn');
+  if (btn) btn.addEventListener('click', () => {
+    const url = location.origin + rep.pay_path;
+    payPending = rep.pay_amount;
+    if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank');
+    renderCabinet(rep);
+  });
+  const pf = document.getElementById('plate-form');
+  if (pf) pf.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { renderCabinet(await api('POST', '/api/app/car/settings', { plate: document.getElementById('plate').value, report: true })); }
+    catch (e) { notify(e.message); }
+  });
+  const paid = document.getElementById('paid-form');
+  if (paid) paid.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { const r = await api('POST', '/api/app/payments', { amount: payPending }); payPending = null; renderCabinet(r);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+    catch (e) { notify(e.message); }
+  });
 }
 
 function renderCabinet(rep) {
@@ -276,6 +335,7 @@ function renderCabinet(rep) {
         <div class="stat"><div class="v">${money(t.due)}</div><div class="l">осталось</div></div>
       </div>
       ${status}
+      ${payBlock(rep)}
     </div>
 
     <div class="card glass">
@@ -323,6 +383,7 @@ function renderCabinet(rep) {
     </div>`;
 
   drawChart(w.days);
+  bindPay(rep);
   document.getElementById('pay').addEventListener('submit', async ev => {
     ev.preventDefault();
     try {
@@ -386,9 +447,204 @@ function drawChart(days) {
 // Обновлять «Сейчас», пока Кабинет открыт.
 setInterval(() => { if (inTelegram && document.getElementById('view-cabinet').classList.contains('active') && !document.querySelector('#pay input:focus')) loadCabinet(); }, 60000);
 
+// ---------------------------------------------------------------- Авто: заправки, расход, масло
+let lastCar = null, oilKind = 'change';
+const fmt1 = n => n == null ? '—' : Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 1 });
+const km = n => n == null ? '—' : Math.round(n).toLocaleString('ru-RU') + ' км';
+const dmy = iso => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+
+async function loadCar(focusFuel) {
+  const box = document.getElementById('car');
+  if (!inTelegram) { box.classList.remove('muted'); box.innerHTML = `<div class="card glass">Раздел открывается из бота «Бортжурнал».</div>`; return; }
+  try { renderCar((await api('GET', '/api/app/car')).car); if (focusFuel) setTimeout(() => document.getElementById('f-liters').focus(), 100); }
+  catch (e) { box.classList.remove('muted'); box.innerHTML = `<div class="card glass" style="color:var(--bad)">Не удалось загрузить данные: ${esc(e.message)}</div>`; }
+}
+
+function oilCard(o) {
+  let status;
+  if (!o.known) status = `<div style="font-weight:600">Нет данных о замене</div><div class="muted">Отметьте последнюю замену — бот напомнит о следующей.</div>`;
+  else {
+    const left = o.km_left == null ? '' : o.km_left > 0 ? `осталось ~${km(o.km_left)}` : `пробег превышен на ${km(-o.km_left)}`;
+    const head = { ok: ['check', 'В порядке'], soon: ['alert', 'Скоро замена'], due: ['alert', 'Пора менять масло'] }[o.level];
+    status = `<div class="status level-${o.level}" style="margin-top:0">${icon(head[0])}${head[1]}</div>
+      <div style="margin-top:6px">${[left, `до ${dmy(o.due_date)}`].filter(Boolean).join(' · ')}</div>
+      <div class="muted">Последняя замена ${dmy(o.last_day)}${o.last_km != null ? ` на ${km(o.last_km)}` : ''}${o.oil ? ` · ${esc(o.oil)}` : ''}</div>
+      ${o.topup_per_1000km ? `<div class="muted">Доливы после замены: ${fmt1(o.topup_liters)} л (${fmt1(o.topup_per_1000km)} л на 1000 км)</div>` : ''}`;
+  }
+  return `
+    <div class="card glass">
+      <h2>Масло</h2>
+      ${status}
+      <div class="seg" role="group" aria-label="Тип записи" style="margin-top:14px">
+        <button type="button" data-kind="change" aria-pressed="${oilKind === 'change'}">Замена</button>
+        <button type="button" data-kind="topup" aria-pressed="${oilKind === 'topup'}">Долив</button>
+      </div>
+      <form id="oil-form">
+        <input id="o-odo" type="number" inputmode="numeric" placeholder="Пробег, км" ${oilKind === 'change' ? 'required' : ''}>
+        ${oilKind === 'change'
+          ? `<input id="o-oil" type="text" placeholder="Масло: 5W-40" maxlength="60">`
+          : `<input id="o-liters" type="number" inputmode="decimal" step="0.05" min="0.05" placeholder="Литры масла" required>`}
+        <input id="o-cost" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Стоимость, сомони" style="flex-basis:100%">
+        <button class="btn" type="submit">${oilKind === 'change' ? 'Записать замену' : 'Записать долив'}</button>
+      </form>
+      <details>
+        <summary>Интервал замены: ${km(o.interval_km)} или ${o.interval_months} мес.</summary>
+        <form id="oil-settings" style="margin-top:10px">
+          <input id="s-km" type="number" inputmode="numeric" min="1000" max="30000" step="500" value="${o.interval_km}" aria-label="Интервал, км">
+          <input id="s-months" type="number" inputmode="numeric" min="1" max="36" value="${o.interval_months}" aria-label="Интервал, месяцев">
+          <button class="btn" type="submit">Сохранить интервал</button>
+        </form>
+        <div class="muted" style="margin-top:6px">Для жары и пыли Душанбе обычно советуют сокращённый интервал — сверьтесь с инструкцией к машине.</div>
+      </details>
+    </div>`;
+}
+
+function renderCar(car) {
+  lastCar = car;
+  const c = car.consumption, sp = car.spend;
+  const fuelOptions = car.fuel_types.map(f => `<option ${f === car.settings.fuel ? 'selected' : ''}>${f}</option>`).join('');
+  const consBody = c.avg_l_per_100 == null
+    ? `<div class="muted">Расход появится после двух заправок до полного бака с указанным пробегом.</div>`
+    : `<div class="hero"><div><div class="muted">средний расход</div></div><div class="big">${fmt1(c.avg_l_per_100)} <small>л/100 км</small></div></div>
+       <div class="stats" style="margin-top:12px">
+         <div class="stat"><div class="v">${c.cost_per_km != null ? money(c.cost_per_km) : '—'}</div><div class="l">сомони за 1 км</div></div>
+         <div class="stat"><div class="v">${car.last_price != null ? money(car.last_price) : '—'}</div><div class="l">последняя цена, с/л</div></div>
+         <div class="stat"><div class="v">${Math.round(c.km_measured).toLocaleString('ru-RU')}</div><div class="l">км в расчёте</div></div>
+       </div>
+       ${car.forecast ? `<div class="muted" style="margin-top:10px">Прогноз на месяц: ~${km(car.forecast.km)}, ${car.forecast.liters} л, <b style="color:var(--text)">~${money(car.forecast.money)} сомони</b></div>` : ''}
+       ${c.segments.length >= 2 ? `<div id="cons-chart" style="position:relative;margin-top:14px"></div>` : ''}`;
+  const row = (name, k) => `<tr><td>${name}</td><td>${money(sp.week[k])}</td><td>${money(sp.month[k])}</td></tr>`;
+  const fuelHistory = car.fuel_logs.length ? `<ul class="list">${car.fuel_logs.map(f => `<li>
+      <span>${dmy(f.day)} · ${esc(f.fuel)} · ${fmt1(f.liters)} л${f.full ? ' · полный' : ''}${f.odometer != null ? `<br><span class="muted">${km(f.odometer)}${f.station ? ' · ' + esc(f.station) : ''}</span>` : ''}</span>
+      <span class="r">${money(f.total)} с<button class="del" aria-label="Удалить заправку" data-del-fuel="${f.id}">${icon('x')}</button></span></li>`).join('')}</ul>`
+    : '<div class="muted">Заправок пока нет</div>';
+  const oilHistory = car.oil_logs.length ? `<ul class="list">${car.oil_logs.map(o => `<li>
+      <span>${dmy(o.day)} · ${o.kind === 'change' ? 'замена' : `долив ${fmt1(o.liters)} л`}${o.oil ? ' · ' + esc(o.oil) : ''}${o.odometer != null ? `<br><span class="muted">${km(o.odometer)}</span>` : ''}</span>
+      <span class="r">${o.cost ? money(o.cost) + ' с' : ''}<button class="del" aria-label="Удалить запись о масле" data-del-oil="${o.id}">${icon('x')}</button></span></li>`).join('')}</ul>` : '';
+
+  const box = document.getElementById('car');
+  box.classList.remove('muted');
+  box.innerHTML = `
+    <div class="card glass">
+      <h2>Записать заправку</h2>
+      <form id="fuel-form">
+        <select id="f-fuel" aria-label="Топливо">${fuelOptions}</select>
+        <input id="f-liters" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Литры">
+        <input id="f-price" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Цена, с/л">
+        <input id="f-total" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Сумма, сомони">
+        <div class="calc" id="f-calc">Заполните любые два поля — третье посчитается</div>
+        <input id="f-odo" type="number" inputmode="numeric" placeholder="Пробег, км" style="flex-basis:100%">
+        <input id="f-station" type="text" maxlength="80" placeholder="АЗС — необязательно" style="flex-basis:100%">
+        <div class="calc">${[car.odometer ? `Последний пробег: ${km(car.odometer)}` : 'Пробег по одометру нужен для расчёта расхода', car.last_price ? `прошлая цена ${money(car.last_price)} с/л` : ''].filter(Boolean).join(' · ')}</div>
+        <label class="check"><input id="f-full" type="checkbox" checked>Полный бак — нужен для расчёта расхода</label>
+        <button class="btn" type="submit">Записать заправку</button>
+      </form>
+    </div>
+
+    <div class="card glass">
+      <h2>Расход топлива</h2>
+      ${consBody}
+    </div>
+
+    <div class="card glass">
+      <h2>Расходы на машину</h2>
+      <table class="grid2">
+        <tr><th></th><th>7 дней</th><th>30 дней</th></tr>
+        ${row('Парковки', 'parking')}${row('Топливо', 'fuel')}${row('Масло', 'oil')}
+        <tr><td><b>Итого</b></td><td><b>${money(sp.week.total)}</b></td><td><b>${money(sp.month.total)}</b></td></tr>
+      </table>
+      <div class="muted" style="margin-top:6px">Залито за 30 дней: ${fmt1(sp.month.fuel_liters)} л</div>
+    </div>
+
+    <div class="card glass">
+      <h2>Машина</h2>
+      <form id="plate-car-form">
+        <input id="plate-car" type="text" autocapitalize="characters" value="${esc(car.settings.plate_pretty || '')}" placeholder="Госномер, напр. 0101 AA 01">
+        <button class="btn" type="submit">Сохранить госномер</button>
+      </form>
+      <div class="muted" style="margin-top:6px">Нужен для оплаты парковки: номер подставится в форму Неру сам.</div>
+    </div>
+
+    ${oilCard(car.oil)}
+
+    <div class="card glass">
+      <h2>Заправки</h2>
+      ${fuelHistory}
+      ${oilHistory ? `<h2 style="margin-top:16px">Масло</h2>${oilHistory}` : ''}
+    </div>`;
+
+  if (c.segments.length >= 2) drawSingleBars('cons-chart', c.segments.map(s => s.l_per_100), c.segments.map(s => s.day.slice(8, 10) + '.' + s.day.slice(5, 7)), 'л/100 км');
+
+  // литры × цена = сумма: считаем третье поле
+  const L = document.getElementById('f-liters'), P = document.getElementById('f-price'), T = document.getElementById('f-total'), calc = document.getElementById('f-calc');
+  const upd = () => {
+    const l = +L.value, p = +P.value, t = +T.value;
+    calc.textContent = l && p && !t ? `Сумма: ${money(l * p)} сомони` : l && t && !p ? `Цена: ${money(t / l)} сомони/л` : p && t && !l ? `Литров: ${fmt1(t / p)}` : 'Заполните любые два поля — третье посчитается';
+  };
+  [L, P, T].forEach(el => el.addEventListener('input', upd));
+  document.getElementById('fuel-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try {
+      renderCar((await api('POST', '/api/app/fuel', { fuel: document.getElementById('f-fuel').value, liters: L.value, price: P.value, total: T.value,
+        odometer: document.getElementById('f-odo').value, station: document.getElementById('f-station').value, full: document.getElementById('f-full').checked })).car);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } catch (e) { notify(e.message); }
+  });
+  document.getElementById('plate-car-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { renderCar((await api('POST', '/api/app/car/settings', { plate: document.getElementById('plate-car').value })).car);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+    catch (e) { notify(e.message); }
+  });
+  document.querySelectorAll('.seg [data-kind]').forEach(b => b.addEventListener('click', () => { oilKind = b.dataset.kind; renderCar(lastCar); }));
+  document.getElementById('oil-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    try {
+      renderCar((await api('POST', '/api/app/oil', { kind: oilKind, odometer: v('o-odo'), oil: v('o-oil'), liters: v('o-liters'), cost: v('o-cost') })).car);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    } catch (e) { notify(e.message); }
+  });
+  document.getElementById('oil-settings').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { renderCar((await api('POST', '/api/app/car/settings', { oil_interval_km: document.getElementById('s-km').value, oil_interval_months: document.getElementById('s-months').value })).car); }
+    catch (e) { notify(e.message); }
+  });
+  const confirmDel = q => new Promise(res => (tg && tg.showConfirm) ? tg.showConfirm(q, res) : res(confirm(q)));
+  document.querySelectorAll('[data-del-fuel]').forEach(b => b.addEventListener('click', async () => {
+    if (!(await confirmDel('Удалить эту заправку?'))) return;
+    try { renderCar((await api('DELETE', '/api/app/fuel/' + b.dataset.delFuel)).car); } catch (e) { notify(e.message); }
+  }));
+  document.querySelectorAll('[data-del-oil]').forEach(b => b.addEventListener('click', async () => {
+    if (!(await confirmDel('Удалить эту запись о масле?'))) return;
+    try { renderCar((await api('DELETE', '/api/app/oil/' + b.dataset.delOil)).car); } catch (e) { notify(e.message); }
+  }));
+}
+
+// Один ряд столбцов (расход по отрезкам «полный → полный»).
+function drawSingleBars(id, values, labels, unit) {
+  const box = document.getElementById(id);
+  const W = 340, H = 140, padL = 28, padB = 22, padT = 16;
+  const max = Math.max(...values) * 1.15, top = Math.ceil(max / 2) * 2, step = top <= 10 ? 2 : Math.ceil(top / 4);
+  const y = v => padT + (H - padT - padB) * (1 - v / top);
+  const gw = (W - padL) / values.length, bw = Math.min(18, gw * 0.5);
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--s-charged').trim();
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Расход, ${unit}, по заправкам">`;
+  for (let v = 0; v <= top; v += step) svg += `<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="var(--hint)">${v}</text>`;
+  values.forEach((v, i) => {
+    const cx = padL + gw * i + gw / 2, x = cx - bw / 2, y0 = y(0), y1 = y(v), r = Math.min(4, y0 - y1);
+    svg += `<path d="M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 + r} V${y0} Z" fill="${color}"><title>${labels[i]}: ${fmt1(v)} ${unit}</title></path>`;
+    if (i === values.length - 1) svg += `<text x="${cx}" y="${y1 - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text)">${fmt1(v)}</text>`;
+    svg += `<text x="${cx}" y="${H - 6}" text-anchor="middle" font-size="10" fill="var(--hint)">${labels[i]}</text>`;
+  });
+  box.innerHTML = svg + '</svg>';
+}
+
+const params = new URLSearchParams(location.search);
 let start = 'cabinet';
 try { start = localStorage.getItem('tab') || 'cabinet'; } catch (e) {}
-openTab(start === 'map' ? 'map' : 'cabinet');
+if (params.get('screen') === 'fuel') { focusFuelOnce = true; openTab('car'); }
+else openTab(['map', 'car'].includes(start) ? start : 'cabinet');
 </script>
 </body>
 </html>

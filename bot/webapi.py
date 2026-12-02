@@ -10,14 +10,16 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import time
 from datetime import date, timedelta
 from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting
+from . import accounting, neru_pay, plates, vehicle
 
+log = logging.getLogger("webapi")
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
 MAX_PAYMENT = 10_000  # сомони, защита от опечаток
 BACKDATE_DAYS = 6  # оплату можно отметить за сегодня и 6 предыдущих дней
@@ -55,11 +57,20 @@ def _ctx(request: web.Request):
     return app["store"], app["zones"], int(user["id"]), app["now"]()
 
 
+_SECRET = ""  # токен бота: подпись ссылок «Оплатить» (ставится в setup)
+
+
 def _report(store, zones, chat_id, at) -> dict:
     today = at.date()
+    due = accounting.day_summary(store, zones, chat_id, today, at)["due"]
     return {
+        "pay_amount": neru_pay.payable_amount(due),
+        "pay_path": f"/pay/start/{neru_pay.make_token(_SECRET, chat_id, today.isoformat())}",
         "ok": True,
         "now": at.strftime("%H:%M"),
+        "plate": plates.pretty(store.car_settings(chat_id)["plate"]),
+        "plate_raw": store.car_settings(chat_id)["plate"],
+        "pay_url": accounting.PAY_URL,
         "active": accounting.active_session(store, zones, chat_id, at),
         "today": accounting.day_summary(store, zones, chat_id, today, at),
         "week": accounting.week_report(store, zones, chat_id, today, at),
@@ -98,8 +109,152 @@ async def delete_payment(request: web.Request):
     return web.json_response(_report(store, zones, chat_id, at))
 
 
-def setup(app: web.Application, *, store, zones, bot_token: str, now) -> None:
+# ---------------------------------------------------------------- машина
+
+def _num(v, name: str, lo: float, hi: float, required: bool = True):
+    if v in (None, ""):
+        if required:
+            raise ValueError(f"Укажите: {name}")
+        return None
+    x = float(str(v).replace(",", ".").replace(" ", ""))
+    if not (lo <= x <= hi):
+        raise ValueError(f"{name}: от {lo:g} до {hi:g}")
+    return x
+
+
+def _car(store, chat_id, at):
+    return web.json_response({"ok": True, "car": vehicle.car_report(store, chat_id, at)})
+
+
+def _bad(e: Exception):
+    return web.json_response({"ok": False, "error": str(e)}, status=400)
+
+
+async def get_car(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    return _car(store, chat_id, at)
+
+
+async def add_fuel(request: web.Request):
+    """Заправка: любые два из трёх (литры, цена за литр, сумма) — третье считаем."""
+    store, _, chat_id, at = _ctx(request)
+    try:
+        d = await request.json()
+        liters = _num(d.get("liters"), "литры", 0.1, 300, False)
+        price = _num(d.get("price"), "цена за литр", 0.1, 200, False)
+        total = _num(d.get("total"), "сумма", 0.1, 20_000, False)
+        if liters and price and not total:
+            total = liters * price
+        elif liters and total and not price:
+            price = total / liters
+        elif price and total and not liters:
+            liters = total / price
+        if not (liters and price and total):
+            raise ValueError("Укажите два значения из трёх: литры, цена за литр, сумма")
+        odometer = _num(d.get("odometer"), "пробег", 0, 3_000_000, False)
+        fuel = str(d.get("fuel") or "").strip()[:20] or store.car_settings(chat_id)["fuel"]
+        station = str(d.get("station") or "").strip()[:80]
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.add_fuel(chat_id, at, liters, price, total, fuel, bool(d.get("full")),
+                   int(odometer) if odometer is not None else None, station)
+    store.save_car_settings(chat_id, fuel=fuel)
+    return _car(store, chat_id, at)
+
+
+async def add_oil(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    try:
+        d = await request.json()
+        kind = d.get("kind")
+        if kind not in ("change", "topup"):
+            raise ValueError("Тип записи: замена или долив")
+        odometer = _num(d.get("odometer"), "пробег", 0, 3_000_000, kind == "change")
+        liters = _num(d.get("liters"), "литры масла", 0.05, 20, kind == "topup")
+        cost = _num(d.get("cost"), "стоимость", 0, 20_000, False) or 0
+        oil = str(d.get("oil") or "").strip()[:60]
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.add_oil(chat_id, at, kind, int(odometer) if odometer is not None else None, liters, oil, cost)
+    return _car(store, chat_id, at)
+
+
+async def delete_car_log(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    table = {"fuel": "fuel_logs", "oil": "oil_logs"}.get(request.match_info["kind"])
+    try:
+        log_id = int(request.match_info["id"])
+    except ValueError:
+        raise web.HTTPNotFound()
+    if not table or not store.delete_log(table, chat_id, log_id):
+        return web.json_response({"ok": False, "error": "Запись не найдена"}, status=404)
+    return _car(store, chat_id, at)
+
+
+async def save_settings(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    try:
+        d = await request.json()
+        km = _num(d.get("oil_interval_km"), "интервал замены, км", 1000, 30000, False)
+        months = _num(d.get("oil_interval_months"), "интервал замены, мес", 1, 36, False)
+        plate = plates.normalize(d["plate"]) if d.get("plate") not in (None, "") else None
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.save_car_settings(chat_id, oil_interval_km=int(km) if km else None,
+                            oil_interval_months=int(months) if months else None, plate=plate)
+    if d.get("report"):  # сохранили номер из Кабинета — вернуть отчёт Кабинета
+        return web.json_response(_report(store, request.app["zones"], chat_id, at))
+    return _car(store, chat_id, at)
+
+
+# ---------------------------------------------------------------- оплата: /pay/start/<подписанная ссылка>
+
+def _page(title: str, text: str, status: int = 200) -> web.Response:
+    body = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title>
+<style>body{{font:16px/1.45 -apple-system,system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;
+background:#0a1433 url(/webapp/bg.jpg) center bottom/cover;color:#f3f3fb}}.c{{margin:16px;padding:22px;border-radius:24px;
+background:rgba(24,20,52,.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.16);
+max-width:360px}}a{{color:#9db8ff}}</style></head><body><div class="c"><b>{title}</b><p>{text}</p></div></body></html>"""
+    return web.Response(text=body, content_type="text/html", status=status)
+
+
+async def pay_start(request: web.Request):
+    app = request.app
+    parsed = neru_pay.read_token(app["bot_token"], request.match_info["token"])
+    if not parsed:
+        return _page("Ссылка устарела", "Откройте оплату заново из бота «Бортжурнал».", 404)
+    chat_id, day_iso = parsed
+    at, store, zones = app["now"](), app["store"], app["zones"]
+    day = date.fromisoformat(day_iso)
+    plate = store.car_settings(chat_id)["plate"]
+    if not plate:
+        return _page("Нужен госномер", "Отправьте боту команду <b>/nomer 0101AA01</b> со своим номером и откройте оплату снова.")
+    amount = neru_pay.payable_amount(accounting.day_summary(store, zones, chat_id, day, at)["due"])
+    if not amount:
+        return _page("Платить нечего", f"За {day:%d.%m} всё уже отмечено как оплаченное.")
+    try:
+        form = await app["create_dc_form"](plate, amount)
+    except Exception:
+        log.exception("neru pay")
+        return _page("Не удалось открыть оплату",
+                     f"Оплатите на <a href='{accounting.PAY_URL}'>neru.tj/pay</a>: номер <b>{plates.pretty(plate)}</b>, "
+                     f"сумма <b>{amount}</b> сомони. Потом нажмите в боте «Я оплатил».", 502)
+    return web.Response(text=neru_pay.redirect_page(form, plates.pretty(plate), amount), content_type="text/html",
+                        headers={"Cache-Control": "no-store"})
+
+
+def setup(app: web.Application, *, store, zones, bot_token: str, now, create_dc_form=None) -> None:
+    global _SECRET
+    _SECRET = bot_token
     app["store"], app["zones"], app["bot_token"], app["now"] = store, zones, bot_token, now
+    app["create_dc_form"] = create_dc_form or neru_pay.create_dc_form
+    app.router.add_get("/pay/start/{token}", pay_start)
     app.router.add_get("/api/app/report", get_report)
     app.router.add_post("/api/app/payments", add_payment)
     app.router.add_delete("/api/app/payments/{id}", delete_payment)
+    app.router.add_get("/api/app/car", get_car)
+    app.router.add_post("/api/app/fuel", add_fuel)
+    app.router.add_post("/api/app/oil", add_oil)
+    app.router.add_post("/api/app/car/settings", save_settings)
+    app.router.add_delete("/api/app/{kind}/{id}", delete_car_log)

@@ -19,6 +19,9 @@ from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     BotCommand,
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
     KeyboardButton,
     MenuButtonWebApp,
     Message,
@@ -27,7 +30,7 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import accounting, tariff, webapi
+from . import accounting, neru_pay, plates, tariff, vehicle, webapi
 from .storage import Storage
 from .zones import find_zone, load_zones
 
@@ -73,14 +76,17 @@ def map_link(lat: float, lon: float) -> str:
     return f"https://maps.google.com/?q={lat},{lon}"
 
 
-BTN_PARK, BTN_LEAVE, BTN_CABINET = "Припарковался", "Уехал", "Кабинет"
+BTN_PARK, BTN_LEAVE, BTN_CABINET, BTN_FUEL = "Припарковался", "Уехал", "Кабинет", "Заправился"
 
 
 def main_keyboard() -> ReplyKeyboardMarkup:
     """Постоянная клавиатура: работает на любом телефоне, без автоматизаций."""
     rows = [[KeyboardButton(text=BTN_PARK, request_location=True), KeyboardButton(text=BTN_LEAVE)]]
     if WEBAPP_URL:
-        rows.append([KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL))])
+        rows.append([
+            KeyboardButton(text=BTN_FUEL, web_app=WebAppInfo(url=f"{WEBAPP_URL}?screen=fuel")),
+            KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL)),
+        ])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True,
                                input_field_placeholder="Оставили машину? Нажмите «Припарковался»")
 
@@ -89,6 +95,31 @@ def main_keyboard() -> ReplyKeyboardMarkup:
 
 def zone_rate(s) -> tariff.Rate:
     return accounting.zone_rate(s["zone_id"], zones)
+
+
+def plate_line(chat_id: int) -> str:
+    plate = store.car_settings(chat_id)["plate"]
+    if plate:
+        return f"Госномер: <code>{plate}</code> — номер и сумма подставятся в оплату сами."
+    return "Укажите госномер командой /nomer 0101AA01 — тогда кнопка «Оплатить» сразу откроет оплату с номером и суммой."
+
+
+def pay_url(chat_id: int, day) -> str:
+    """Подписанная ссылка: сервер заполнит форму Неру и откроет оплату DC. Без HTTPS — страница Неру."""
+    if PUBLIC_URL.startswith("https://") and store.car_settings(chat_id)["plate"]:
+        return f"{PUBLIC_URL}/pay/start/{neru_pay.make_token(BOT_TOKEN, chat_id, day.isoformat())}"
+    return accounting.PAY_URL
+
+
+def pay_markup(chat_id: int, day, due: float) -> InlineKeyboardMarkup | None:
+    """Кнопки оплаты: открыть оплату (номер и сумма уже заполнены) + «Я оплатил»."""
+    amount = neru_pay.payable_amount(due)
+    if not amount:
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f"Оплатить {amount} сомони", url=pay_url(chat_id, day))],
+        [InlineKeyboardButton(text=f"Я оплатил {amount} сомони", callback_data=f"paid:{day.isoformat()}")],
+    ])
 
 
 def balance_line(chat_id: int, day, at: datetime) -> str:
@@ -145,8 +176,16 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
     s = store.open_session(chat_id)
     if not s:
         if not silent_prefix:
+            d = accounting.day_summary(store, zones, chat_id, tariff.billing_day(ts), ts)
+            text = (
+                f"Неоплаченных парковок нет."
+                if not d["due"]
+                # Не пишем «нет неоплаченных», если за сегодня ещё есть долг.
+                else f"Сейчас машина не на стоянке. За сегодня осталось оплатить "
+                     f"<b>{d['due']:g} сомони</b> до {d['deadline']}."
+            )
             await bot.send_message(
-                chat_id, f"Открытой стоянки нет. Нажмите «{BTN_PARK}», когда оставите машину.",
+                chat_id, f"{text}\nНажмите «{BTN_PARK}», когда оставите машину.",
                 reply_markup=main_keyboard(),
             )
         return
@@ -156,14 +195,15 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
     store.close_session(s["id"], chat_id, end, cost.total, cost.per_day)
     minutes = int((end - start).total_seconds() // 60)
     today = tariff.billing_day(ts)
+    due = accounting.day_summary(store, zones, chat_id, today, ts)["due"]
     await bot.send_message(
         chat_id,
         f"{silent_prefix}<b>Стоянка завершена</b>: {hm(start)}–{hm(end)} ({minutes} мин, из них платных {cost.paid_minutes})\n"
         f"Зона: {escape(s['zone_name'] or '')}\n"
         f"Стоимость: <b>{cost.total} сомони</b>\n"
-        f"{balance_line(chat_id, today, ts)}\n"
-        f"Оплатили в Неру — отметьте сумму в «{BTN_CABINET}».",
-        reply_markup=main_keyboard(),
+        f"{balance_line(chat_id, today, ts)}"
+        + (f"\n{plate_line(chat_id)}" if due else ""),
+        reply_markup=pay_markup(chat_id, today, due) or main_keyboard(),
     )
 
 
@@ -173,6 +213,32 @@ def running(s, at: datetime) -> tariff.SessionCost:
 
 def running_cost(s, at: datetime) -> int:
     return running(s, at).total
+
+
+async def oil_reminders(bot: Bot, t: datetime) -> None:
+    """Один раз на каждую замену: «скоро» (≤500 км или ≤30 дней) и «пора»."""
+    for chat_id in store.users():
+        oil_logs = store.oil_logs(chat_id)
+        if not oil_logs:
+            continue
+        st = vehicle.oil_status(oil_logs, store.fuel_logs(chat_id), store.car_settings(chat_id), t.date())
+        if not st["known"] or st["level"] == "ok":
+            continue
+        if not store.notice_once(chat_id, f"oil:{st['last_id']}:{st['level']}"):
+            continue
+        left = []
+        if st["km_left"] is not None:
+            left.append(f"{st['km_left']} км" if st["km_left"] > 0 else f"пробег превышен на {-st['km_left']} км")
+        left.append(f"до {st['due_date'][8:10]}.{st['due_date'][5:7]}.{st['due_date'][:4]}")
+        head = "Пора менять масло" if st["level"] == "due" else "Скоро замена масла"
+        await bot.send_message(
+            chat_id,
+            f"<b>{head}</b>: {', '.join(left)}.\n"
+            f"Последняя замена — {st['last_day'][8:10]}.{st['last_day'][5:7]}"
+            + (f" на {st['last_km']} км" if st["last_km"] is not None else "")
+            + f". После замены отметьте её в «{BTN_CABINET}» → «Авто».",
+            reply_markup=main_keyboard(),
+        )
 
 
 async def reminder_loop(bot: Bot):
@@ -198,6 +264,9 @@ async def reminder_loop(bot: Bot):
                         s["chat_id"], f"Начался новый платный час. Сейчас: <b>{cost} сомони</b>."
                     )
 
+            if 10 <= t.hour < 20:
+                await oil_reminders(bot, t)
+
             day = tariff.billing_day(t)
             if t >= tariff.pay_deadline(day) - REMIND_BEFORE_DEADLINE:
                 for chat_id in store.users():
@@ -207,7 +276,8 @@ async def reminder_loop(bot: Bot):
                             chat_id,
                             f"Платное время закончилось. За {day:%d.%m} начислено <b>{d['charged']}</b>, "
                             f"оплачено <b>{d['paid']:g}</b> — осталось оплатить <b>{d['due']:g} сомони</b> "
-                            f"до {d['deadline']}.",
+                            f"до {d['deadline']}.\n{plate_line(chat_id)}",
+                            reply_markup=pay_markup(chat_id, day, d["due"]),
                         )
         except Exception:
             log.exception("reminder loop")
@@ -220,11 +290,12 @@ async def reminder_loop(bot: Bot):
 async def cmd_start(m: Message):
     token = store.token_for(m.chat.id)
     await m.answer(
-        "Я считаю платные парковки Душанбе по зонам neru.tj.\n\n"
+        "<b>Бортжурнал</b> вашей машины: парковки Душанбе, заправки и масло.\n\n"
         f"<b>{BTN_PARK}</b> — отправит геопозицию: я проверю зону и запущу счётчик.\n"
         f"<b>{BTN_LEAVE}</b> — остановлю счётчик и посчитаю сумму.\n"
-        f"<b>{BTN_CABINET}</b> — оплаты, отчёт за неделю и карта зон.\n\n"
-        "Платно 07:00–22:00, 3 сомони за каждый начатый час, первые 10 минут бесплатно. "
+        f"<b>{BTN_FUEL}</b> — запишите литры, цену и пробег: посчитаю расход и стоимость километра.\n"
+        f"<b>{BTN_CABINET}</b> — оплаты парковок, расходы на машину, масло, карта зон.\n\n"
+        "Парковка: платно 07:00–22:00, 3 сомони за каждый начатый час, первые 10 минут бесплатно. "
         "Кошелька в Неру нет — сумму за день оплатите до 23:00.\n\n"
         "На компьютере кнопка геопозиции не работает — отправьте её через скрепку.\n\n"
         "<b>Необязательно: автоматически с iPhone</b>\n"
@@ -243,18 +314,59 @@ async def cmd_today(m: Message):
         en = datetime.fromisoformat(s["end_ts"]) if s["end_ts"] else None
         cost = s["cost"] if en else f"~{running_cost(s, now())} (идёт)"
         lines.append(f"{hm(st)}–{hm(en) if en else '…'} {escape(s['zone_name'] or '')}: {cost}")
+    due = accounting.day_summary(store, zones, m.chat.id, day, now())["due"]
     await m.answer(
         f"Стоянки за {day:%d.%m}\n"
         + ("\n".join(lines) or "Стоянок нет")
-        + f"\n\n{balance_line(m.chat.id, day, now())}\n"
-        f"Отчёт за неделю и отметка оплат — в «{BTN_CABINET}».",
-        reply_markup=main_keyboard(),
+        + f"\n\n{balance_line(m.chat.id, day, now())}"
+        + (f"\n{plate_line(m.chat.id)}" if due else f"\nОтчёт за неделю — в «{BTN_CABINET}»."),
+        reply_markup=pay_markup(m.chat.id, day, due) or main_keyboard(),
     )
 
 
 @dp.message(Command("stop"))
 async def cmd_stop(m: Message, bot: Bot):
     await handle_leave(bot, m.chat.id, now())
+
+
+@dp.callback_query(F.data.startswith("paid:"))
+async def on_paid(cq: CallbackQuery):
+    try:
+        day = datetime.fromisoformat(cq.data.split(":", 1)[1]).date()
+    except ValueError:
+        await cq.answer()
+        return
+    chat_id = cq.message.chat.id if cq.message else cq.from_user.id
+    amount = accounting.record_due_payment(store, zones, chat_id, day, now())
+    if not amount:
+        await cq.answer(f"За {day:%d.%m} платить нечего — всё уже отмечено.", show_alert=True)
+        return
+    await cq.answer("Оплата записана")
+    if cq.message:
+        await cq.message.edit_reply_markup(reply_markup=None)
+        await cq.message.answer(
+            f"Записал оплату <b>{amount:g} сомони</b> за {day:%d.%m}.\n{balance_line(chat_id, day, now())}",
+            reply_markup=main_keyboard(),
+        )
+
+
+@dp.message(Command("nomer"))
+async def cmd_nomer(m: Message):
+    arg = (m.text or "").split(maxsplit=1)
+    if len(arg) < 2:
+        cur = store.car_settings(m.chat.id)["plate"]
+        await m.answer(
+            (f"Сейчас: <code>{cur}</code>\n" if cur else "")
+            + "Чтобы указать госномер, отправьте: /nomer 0101AA01", reply_markup=main_keyboard())
+        return
+    try:
+        plate = plates.normalize(arg[1])
+    except ValueError as e:
+        await m.answer(str(e), reply_markup=main_keyboard())
+        return
+    store.save_car_settings(m.chat.id, plate=plate)
+    warn = "" if plates.is_standard(plate) else "\nФормат необычный — проверьте, что номер введён верно."
+    await m.answer(f"Госномер сохранён: <code>{plate}</code>{warn}", reply_markup=main_keyboard())
 
 
 @dp.message(F.text == BTN_LEAVE)
@@ -346,6 +458,7 @@ async def setup_bot_ui(bot: Bot) -> None:
             BotCommand(command="start", description="Кнопки и как пользоваться"),
             BotCommand(command="today", description="Итог за день"),
             BotCommand(command="stop", description="Завершить стоянку"),
+            BotCommand(command="nomer", description="Госномер машины для оплаты"),
         ])
         if WEBAPP_URL:
             await bot.set_chat_menu_button(
