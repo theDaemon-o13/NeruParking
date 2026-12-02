@@ -107,6 +107,8 @@ python -m bot.app
 pytest                                       # тесты тарифа и зон
 ```
 
+Развёртывание на сервере (systemd + Caddy): [deploy/DEPLOY.md](deploy/DEPLOY.md).
+
 Серверу нужен публичный HTTPS-адрес для Shortcuts (VPS, Render, Railway,
 Fly.io; для пробы — `cloudflared tunnel --url http://localhost:8080`).
 

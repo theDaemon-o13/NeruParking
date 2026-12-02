@@ -1,0 +1,7 @@
+# HTTPS для запросов iPhone Shortcuts. Caddy сам получает сертификат Let's Encrypt.
+# Замените 1-2-3-4 на IP сервера через дефисы (бесплатный домен sslip.io)
+# или на свой домен. Порт 8081 должен совпадать с PORT в .env.
+neruparking.1-2-3-4.sslip.io {
+	reverse_proxy /api/* 127.0.0.1:8081
+	reverse_proxy /health 127.0.0.1:8081
+}
