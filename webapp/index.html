@@ -53,7 +53,23 @@
     #view-map #map { position: absolute; inset: 0; background: #1b1d3a; }
     /* Тёмная тема — тёмная подложка карты (инверсия стандартных плиток OSM) */
     :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(200deg) brightness(.9) contrast(.9) saturate(.6); }
-    #map-note { position: absolute; z-index: 1000; top: 12px; left: 12px; right: 12px; padding: 10px 14px; font-size: 13px; }
+    #map-filters { position: absolute; z-index: 1000; top: 12px; left: 12px; right: 12px; padding: 6px; border-radius: 18px;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    #map-filters button { border: 0; border-radius: 12px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 600;
+      background: transparent; color: var(--hint); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    #map-filters button[aria-pressed="true"] { background: var(--glass-strong); color: var(--text); box-shadow: inset 0 1px 0 var(--glass-hi); }
+    #map-filters .dot { width: 10px; height: 10px; border-radius: 50%; }
+    #map-filters select { padding: 7px 8px; border-radius: 12px; font-size: 13px; flex: 0 0 auto; }
+    #map-hint { flex: 1 1 100%; font-size: 12px; color: var(--hint); padding: 0 6px 2px; }
+    .pin { display: inline-block; white-space: nowrap; transform: translate(-50%, -50%); padding: 3px 7px; border-radius: 999px;
+      font: 700 12px/1.2 -apple-system, system-ui, sans-serif; color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+    .pin.fuel { background: #f47230; } .pin.fuel.noprice { width: 16px; height: 16px; padding: 0; }
+    .pin.ev { background: #0a9d57; } .pin.ev.busy { background: #6b7089; }
+    /* При отдалении зарядки и АЗС без цены — точки без подписи, чтобы не загромождать карту */
+    #map.far .pin.ev, #map.far .pin.fuel.noprice { width: 11px; height: 11px; padding: 0; font-size: 0; border-width: 1.5px; }
+    .leaflet-popup-content { font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+    .leaflet-popup-content .pbtn { margin-top: 8px; width: 100%; border: 0; border-radius: 10px; padding: 9px; color: #fff; font-weight: 600;
+      background: linear-gradient(#5b8cff, #2f6df6); cursor: pointer; }
 
     /* ------------------------------------------------ плавающая панель вкладок */
     #tabbar { position: fixed; z-index: 2000; left: 50%; transform: translateX(-50%);
@@ -147,7 +163,13 @@
 
   <section class="view" id="view-map">
     <div id="map"></div>
-    <div id="map-note" class="glass">Платные зоны neru.tj · платно 07:00–22:00 · 3 сомони/час</div>
+    <div id="map-filters" class="glass" role="group" aria-label="Слои карты">
+      <button type="button" data-layer="parking"><span class="dot" style="background:#e5484d"></span>Парковки</button>
+      <button type="button" data-layer="fuel"><span class="dot" style="background:#f47230"></span>АЗС</button>
+      <button type="button" data-layer="ev"><span class="dot" style="background:#0a9d57"></span>Зарядки</button>
+      <select id="map-fuel" aria-label="Топливо для цен"></select>
+      <div id="map-hint"></div>
+    </div>
   </section>
 
   <nav id="tabbar" class="glass" role="tablist">
@@ -200,6 +222,93 @@ function openTab(name) {
 document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('click', () => openTab(b.dataset.view)));
 
 // ---------------------------------------------------------------- карта
+// Слои: парковки (зоны neru), АЗС (Ориё + цены от пользователей), зарядки (neru, живой статус).
+const FUEL_KINDS = ['АИ-92', 'АИ-95', 'Z-100', 'ДТ', 'Пропан'];
+const layers = {};
+let stationData = null, myPos = null, pendingStationId = null, chargerTimer = null;
+let mapFilter = { parking: true, fuel: true, ev: true }, mapFuel = 'АИ-92';
+try { Object.assign(mapFilter, JSON.parse(localStorage.getItem('mapFilter') || '{}')); mapFuel = localStorage.getItem('mapFuel') || mapFuel; } catch (e) {}
+// Окна не прячутся под панелью фильтров сверху и вкладками снизу
+const POPUP = { maxWidth: 290, autoPanPaddingTopLeft: [12, 150], autoPanPaddingBottomRight: [12, 110] };
+const ago = iso => { const d = Math.round((Date.now() - new Date(iso + 'T12:00:00')) / 864e5); return d <= 0 ? 'сегодня' : d === 1 ? 'вчера' : `${d} дн. назад`; };
+
+function applyFilter() {
+  document.querySelectorAll('#map-filters [data-layer]').forEach(b => {
+    const on = !!mapFilter[b.dataset.layer]; b.setAttribute('aria-pressed', String(on));
+    if (map) on ? layers[b.dataset.layer].addTo(map) : layers[b.dataset.layer].remove();
+  });
+  document.getElementById('map-fuel').style.display = mapFilter.fuel ? '' : 'none';
+  try { localStorage.setItem('mapFilter', JSON.stringify(mapFilter)); localStorage.setItem('mapFuel', mapFuel); } catch (e) {}
+  updateHint();
+}
+function updateHint() {
+  const parts = [];
+  if (mapFilter.parking) parts.push('парковки 07:00–22:00, 3 с/час');
+  if (mapFilter.fuel && stationData) {
+    const cp = stationData.city_prices[mapFuel];
+    parts.push(cp ? `${mapFuel}: ~${money(cp)} с/л по отчётам` : `цен на ${mapFuel} пока нет — пришлите при заправке`);
+  }
+  if (mapFilter.ev && layers.ev && layers.ev.getLayers().length) {
+    const all = layers.ev.getLayers().map(m => m.options.charger), free = all.filter(c => c.free > 0).length;
+    parts.push(`зарядок свободно: ${free} из ${all.length}`);
+  }
+  document.getElementById('map-hint').textContent = parts.join(' · ');
+}
+document.querySelectorAll('#map-filters [data-layer]').forEach(b => b.addEventListener('click', () => {
+  mapFilter[b.dataset.layer] = !mapFilter[b.dataset.layer]; applyFilter();
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+}));
+(() => {
+  const sel = document.getElementById('map-fuel');
+  sel.innerHTML = FUEL_KINDS.map(f => `<option ${f === mapFuel ? 'selected' : ''}>${f}</option>`).join('');
+  sel.addEventListener('change', () => { mapFuel = sel.value; drawStations(); applyFilter(); });
+})();
+
+async function loadStations() {
+  if (!stationData) stationData = await fetch('/api/map/stations').then(r => r.json());
+  return stationData;
+}
+function stationPopup(s) {
+  const prices = s.fuels.map(f => {
+    const p = s.prices[f];
+    return `<tr><td>${esc(f)}</td><td style="text-align:right">${p ? `<b>${money(p.price)}</b> с/л<br><span style="opacity:.6;font-size:12px">${ago(p.day)}</span>` : '<span style="opacity:.6">нет данных</span>'}</td></tr>`;
+  }).join('');
+  return `<b>${esc(s.brand)} · ${esc(s.name)}</b><br>${esc(s.address)}<br><span style="opacity:.7">${esc(s.hours)}${s.services.length ? ' · ' + esc(s.services.join(', ')) : ''}</span>
+    <table style="width:100%;margin-top:6px;border-collapse:collapse">${prices}</table>
+    <div style="opacity:.6;font-size:12px;margin-top:4px">Цены присылают пользователи бота при записи заправки</div>
+    <button class="pbtn" onclick="fuelHere('${esc(s.id)}')">Заправился здесь</button>`;
+}
+function drawStations() {
+  if (!stationData || !layers.fuel) return;
+  layers.fuel.clearLayers();
+  stationData.stations.forEach(s => {
+    const p = s.prices[mapFuel];
+    const html = p ? `<span class="pin fuel">${money(p.price)}</span>` : `<span class="pin fuel noprice"></span>`;
+    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: null }), title: s.name, zIndexOffset: p ? 500 : 0 })
+      .bindPopup(() => stationPopup(s), POPUP).addTo(layers.fuel);
+  });
+  updateHint();
+}
+async function loadChargers() {
+  try {
+    const d = await fetch('/api/map/chargers').then(r => r.json());
+    if (!d.ok) throw new Error(d.error);
+    layers.ev.clearLayers();
+    d.chargers.forEach(c => {
+      const total = c.connectors.length, busy = c.free === 0;
+      const html = `<span class="pin ev ${busy ? 'busy' : ''}">${c.free}/${total}</span>`;
+      L.marker([c.lat, c.lon], { icon: L.divIcon({ className: '', html, iconSize: null }), charger: c, title: c.address })
+        .bindPopup(() => `<b>Электрозарядка</b><br>${esc(c.address)}<br>
+          <b style="color:${busy ? '#c62828' : '#0a7d24'}">Свободно ${c.free} из ${total}</b><br>
+          ${c.power_kw ? `До ${c.power_kw} кВт · ` : ''}${c.tariff != null ? `тариф ${money(c.tariff)} с/кВт·ч · ` : ''}${esc(c.hours)}<br>
+          <span style="opacity:.6;font-size:12px">Статус обновляется раз в минуту (данные neru.tj)</span>`, POPUP)
+        .addTo(layers.ev);
+    });
+    updateHint();
+  } catch (e) { if (mapFilter.ev) showError('Зарядки сейчас недоступны'); }
+}
+function fuelHere(id) { pendingStationId = id; if (map) map.closePopup(); focusFuelOnce = true; openTab('car'); }
+
 function initMap() {
   if (map) return;
   if (typeof L === 'undefined') { showError('Библиотека карты не загрузилась'); return; }
@@ -207,14 +316,21 @@ function initMap() {
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
   let tileErrors = 0;
   tiles.on('tileerror', () => { if (++tileErrors === 5) showError('Подложка карты (OpenStreetMap) не грузится'); });
+  layers.parking = L.layerGroup(); layers.fuel = L.layerGroup(); layers.ev = L.layerGroup();
+  const far = () => document.getElementById('map').classList.toggle('far', map.getZoom() < 15);
+  map.on('zoomend', far); far();
   fetch('../data/zones.geojson').then(r => r.json()).then(geo => {
     L.geoJSON(geo, {
       style: { color: '#e5484d', weight: 6, opacity: .9 },
       onEachFeature: (f, layer) => { const p = f.properties;
-        layer.bindPopup(`<b>Зона №${esc(p.number)}</b><br>${esc(p.address)}<br>${esc(p.district)}<br>Мест: ${esc(p.places)} · ${esc(p.price_per_hour)} с/час · 07:00–22:00`); }
-    }).addTo(map);
+        layer.bindPopup(`<b>Зона №${esc(p.number)}</b><br>${esc(p.address)}<br>${esc(p.district)}<br>Мест: ${esc(p.places)} · ${esc(p.price_per_hour)} с/час · 07:00–22:00`, POPUP); }
+    }).addTo(layers.parking);
   }).catch(err => showError('Зоны не загрузились: ' + err));
-  const showMe = (lat, lon) => { L.circleMarker([lat, lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6df6', fillOpacity: 1 }).addTo(map); map.setView([lat, lon], 16); };
+  loadStations().then(drawStations).catch(() => showError('АЗС не загрузились'));
+  loadChargers();
+  chargerTimer = setInterval(() => { if (document.getElementById('view-map').classList.contains('active') && mapFilter.ev) loadChargers(); }, 60000);
+  applyFilter();
+  const showMe = (lat, lon) => { myPos = [lat, lon]; L.circleMarker([lat, lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6df6', fillOpacity: 1 }).addTo(map); map.setView([lat, lon], 15); };
   if (tg && tg.LocationManager && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
     tg.LocationManager.init(() => { if (tg.LocationManager.isLocationAvailable) tg.LocationManager.getLocation(l => l && showMe(l.latitude, l.longitude)); });
   } else if (navigator.geolocation) {
@@ -456,7 +572,7 @@ const dmy = iso => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 async function loadCar(focusFuel) {
   const box = document.getElementById('car');
   if (!inTelegram) { box.classList.remove('muted'); box.innerHTML = `<div class="card glass">Раздел открывается из бота «Бортжурнал».</div>`; return; }
-  try { renderCar((await api('GET', '/api/app/car')).car); if (focusFuel) setTimeout(() => document.getElementById('f-liters').focus(), 100); }
+  try { await loadStations().catch(() => null); renderCar((await api('GET', '/api/app/car')).car); if (focusFuel) setTimeout(() => document.getElementById('f-liters').focus(), 100); }
   catch (e) { box.classList.remove('muted'); box.innerHTML = `<div class="card glass" style="color:var(--bad)">Не удалось загрузить данные: ${esc(e.message)}</div>`; }
 }
 
@@ -499,6 +615,16 @@ function oilCard(o) {
     </div>`;
 }
 
+// АЗС для формы: ближайшие сверху, если известна геопозиция (открывали карту).
+function stationOptions() {
+  if (!stationData) return '<option value="">АЗС — необязательно</option><option value="other">Другая АЗС…</option>';
+  const dist = s => myPos ? Math.hypot(s.lat - myPos[0], (s.lon - myPos[1]) * Math.cos(myPos[0] * Math.PI / 180)) * 111 : 0;
+  const list = stationData.stations.slice().sort((a, b) => dist(a) - dist(b) || a.name.localeCompare(b.name));
+  return '<option value="">АЗС — выберите, чтобы цена попала на карту</option>' + list.map(s =>
+    `<option value="${esc(s.id)}" ${s.id === pendingStationId ? 'selected' : ''}>${esc(s.brand)} · ${esc(s.name)}${myPos ? ` · ${dist(s).toFixed(1)} км` : ''}</option>`).join('') +
+    '<option value="other">Другая АЗС…</option>';
+}
+
 function renderCar(car) {
   lastCar = car;
   const c = car.consumption, sp = car.spend;
@@ -534,7 +660,8 @@ function renderCar(car) {
         <input id="f-total" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Сумма, сомони">
         <div class="calc" id="f-calc">Заполните любые два поля — третье посчитается</div>
         <input id="f-odo" type="number" inputmode="numeric" placeholder="Пробег, км" style="flex-basis:100%">
-        <input id="f-station" type="text" maxlength="80" placeholder="АЗС — необязательно" style="flex-basis:100%">
+        <select id="f-station-id" style="flex-basis:100%" aria-label="АЗС">${stationOptions()}</select>
+        <input id="f-station" type="text" maxlength="80" placeholder="Название АЗС" style="flex-basis:100%;display:none">
         <div class="calc">${[car.odometer ? `Последний пробег: ${km(car.odometer)}` : 'Пробег по одометру нужен для расчёта расхода', car.last_price ? `прошлая цена ${money(car.last_price)} с/л` : ''].filter(Boolean).join(' · ')}</div>
         <label class="check"><input id="f-full" type="checkbox" checked>Полный бак — нужен для расчёта расхода</label>
         <button class="btn" type="submit">Записать заправку</button>
@@ -575,6 +702,16 @@ function renderCar(car) {
 
   if (c.segments.length >= 2) drawSingleBars('cons-chart', c.segments.map(s => s.l_per_100), c.segments.map(s => s.day.slice(8, 10) + '.' + s.day.slice(5, 7)), 'л/100 км');
 
+  // АЗС: «другая» — ввести название; известная — подсказать цену, которую прислали другие
+  const sid = document.getElementById('f-station-id'), sname = document.getElementById('f-station'), sfuel = document.getElementById('f-fuel');
+  const stationHint = () => {
+    sname.style.display = sid.value === 'other' ? '' : 'none';
+    const st = stationData && stationData.stations.find(x => x.id === sid.value), pr = st && st.prices[sfuel.value];
+    document.getElementById('f-price').placeholder = pr ? `Цена, с/л (там ${money(pr.price)}, ${ago(pr.day)})` : 'Цена, с/л';
+  };
+  sid.addEventListener('change', stationHint); sfuel.addEventListener('change', stationHint); stationHint();
+  pendingStationId = null;
+
   // литры × цена = сумма: считаем третье поле
   const L = document.getElementById('f-liters'), P = document.getElementById('f-price'), T = document.getElementById('f-total'), calc = document.getElementById('f-calc');
   const upd = () => {
@@ -586,7 +723,9 @@ function renderCar(car) {
     ev.preventDefault();
     try {
       renderCar((await api('POST', '/api/app/fuel', { fuel: document.getElementById('f-fuel').value, liters: L.value, price: P.value, total: T.value,
-        odometer: document.getElementById('f-odo').value, station: document.getElementById('f-station').value, full: document.getElementById('f-full').checked })).car);
+        odometer: document.getElementById('f-odo').value, full: document.getElementById('f-full').checked,
+        station_id: ['', 'other'].includes(sid.value) ? '' : sid.value, station: sid.value === 'other' ? sname.value : '' })).car);
+      stationData = null; loadStations().then(drawStations).catch(() => {});  // новая цена — сразу на карту
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     } catch (e) { notify(e.message); }
   });

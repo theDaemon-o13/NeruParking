@@ -48,7 +48,8 @@ CREATE TABLE IF NOT EXISTS fuel_logs (    -- заправки
     total     REAL NOT NULL,              -- сомони
     fuel      TEXT NOT NULL,              -- АИ-92, ДТ, газ...
     full      INTEGER NOT NULL,           -- залит полный бак
-    station   TEXT NOT NULL DEFAULT ''
+    station   TEXT NOT NULL DEFAULT '',
+    station_id TEXT NOT NULL DEFAULT ''   -- id из data/stations.json (для цен по АЗС)
 );
 CREATE TABLE IF NOT EXISTS oil_logs (     -- замены и доливы масла
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -89,10 +90,14 @@ class Storage:
 
     def _migrate(self):
         """Добавляет колонки, появившиеся после первого запуска (CREATE TABLE IF NOT EXISTS их не добавит)."""
-        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(car_settings)")}
-        if "plate" not in cols:
-            self.db.execute("ALTER TABLE car_settings ADD COLUMN plate TEXT NOT NULL DEFAULT ''")
-            self.db.commit()
+        for table, col, ddl in (
+            ("car_settings", "plate", "TEXT NOT NULL DEFAULT ''"),
+            ("fuel_logs", "station_id", "TEXT NOT NULL DEFAULT ''"),
+        ):
+            cols = {r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")}
+            if col not in cols:
+                self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}")
+        self.db.commit()
 
     # --- пользователи ---
     def token_for(self, chat_id: int) -> str:
@@ -201,11 +206,13 @@ class Storage:
         ).fetchall()
 
     # --- машина: заправки, масло, настройки ---
-    def add_fuel(self, chat_id, ts: datetime, liters, price, total, fuel, full, odometer=None, station="") -> int:
+    def add_fuel(self, chat_id, ts: datetime, liters, price, total, fuel, full, odometer=None, station="",
+                 station_id="") -> int:
         cur = self.db.execute(
-            "INSERT INTO fuel_logs (chat_id, ts, odometer, liters, price, total, fuel, full, station)"
-            " VALUES (?,?,?,?,?,?,?,?,?)",
-            (chat_id, ts.isoformat(), odometer, round(liters, 2), round(price, 2), round(total, 2), fuel, int(full), station),
+            "INSERT INTO fuel_logs (chat_id, ts, odometer, liters, price, total, fuel, full, station, station_id)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (chat_id, ts.isoformat(), odometer, round(liters, 2), round(price, 2), round(total, 2), fuel, int(full),
+             station, station_id),
         )
         self.db.commit()
         return cur.lastrowid
@@ -220,6 +227,14 @@ class Storage:
         )
         self.db.commit()
         return cur.lastrowid
+
+    def station_prices(self, since: datetime):
+        """Цены, которые пользователи указали на АЗС: только агрегаты, без пользователей."""
+        return self.db.execute(
+            "SELECT station_id, fuel, price, ts FROM fuel_logs"
+            " WHERE station_id != '' AND ts >= ? ORDER BY ts",
+            (since.isoformat(),),
+        ).fetchall()
 
     def oil_logs(self, chat_id: int):
         return self.db.execute("SELECT * FROM oil_logs WHERE chat_id=? ORDER BY ts", (chat_id,)).fetchall()
