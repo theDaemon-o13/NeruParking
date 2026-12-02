@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# Установка / обновление NeruParking на сервере (Ubuntu/Debian), запуск под root:
+#   bash /opt/neruparking/deploy/install.sh
+# Скрипт можно запускать повторно: он обновит код и перезапустит бота,
+# не трогая .env и базу. Другие службы (например, бот Barber) не меняет.
+set -euo pipefail
+
+APP_DIR=/opt/neruparking
+APP_USER=neruparking
+SERVICE=neruparking
+
+[ "$(id -u)" -eq 0 ] || { echo "Запустите под root"; exit 1; }
+cd "$APP_DIR"
+
+echo "== Что уже работает на сервере (для справки) =="
+systemctl list-units --type=service --state=running --no-legend | awk '{print "  " $1}' | grep -v -E "systemd|dbus|ssh|cron|getty|user@|rsyslog|polkit|udisks|networkd|resolved|timesyncd|unattended|multipathd|snapd|ModemManager" || true
+echo "  занятые порты: $(ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
+
+echo "== Пакеты =="
+apt-get update -qq
+apt-get install -y -qq git python3-venv curl >/dev/null
+
+echo "== Пользователь и код =="
+id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
+git config --global --get-all safe.directory | grep -qx "$APP_DIR" || git config --global --add safe.directory "$APP_DIR"
+if [ -f /root/.ssh/neruparking_deploy ]; then
+  GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy" git -C "$APP_DIR" pull --ff-only || echo "  git pull не удался — продолжаю с текущим кодом"
+fi
+python3 -m venv .venv
+.venv/bin/pip install -q --upgrade pip
+.venv/bin/pip install -q -r requirements.txt
+
+echo "== Настройки (.env) =="
+port_free() { ! ss -ltnH | awk '{print $4}' | grep -qE ":$1\$"; }
+if [ ! -f .env ]; then
+  read -r -p "Токен бота от BotFather: " BOT_TOKEN
+  PORT=8081
+  while ! port_free "$PORT"; do PORT=$((PORT + 1)); done
+  IP=$(curl -4 -fsS https://api.ipify.org || hostname -I | awk '{print $1}')
+  DOMAIN="neruparking.${IP//./-}.sslip.io"
+  cat > .env <<EOF
+BOT_TOKEN=$BOT_TOKEN
+PUBLIC_URL=https://$DOMAIN
+PORT=$PORT
+DB_PATH=$APP_DIR/parking.db
+EOF
+  echo "  создан .env: порт $PORT, адрес https://$DOMAIN"
+else
+  echo "  .env уже есть — не трогаю"
+fi
+chmod 600 .env
+PORT=$(grep -E '^PORT=' .env | cut -d= -f2)
+DOMAIN=$(grep -E '^PUBLIC_URL=' .env | cut -d= -f2 | sed 's#https\?://##; s#/.*##')
+chown -R "$APP_USER": "$APP_DIR"
+
+echo "== Служба systemd =="
+cp deploy/neruparking.service /etc/systemd/system/$SERVICE.service
+systemctl daemon-reload
+systemctl enable -q $SERVICE
+systemctl restart $SERVICE
+sleep 5
+if journalctl -u $SERVICE -n 20 --no-pager | grep -q "Run polling"; then
+  echo "  бот запущен и подключился к Телеграму"
+else
+  echo "  ⚠ бот не подтвердил подключение, последние строки журнала:"
+  journalctl -u $SERVICE -n 15 --no-pager
+fi
+
+echo "== HTTPS =="
+if command -v nginx >/dev/null && systemctl is-active -q nginx; then
+  cat <<EOF
+  На сервере работает nginx — Caddy не ставлю. Добавьте в nginx сайт:
+    server { server_name $DOMAIN; listen 80;
+             location / { proxy_pass http://127.0.0.1:$PORT; proxy_set_header Host \$host; } }
+  и получите сертификат: certbot --nginx -d $DOMAIN
+EOF
+elif ! command -v caddy >/dev/null && { ! port_free 80 || ! port_free 443; }; then
+  echo "  Порты 80/443 заняты не Caddy и не nginx — настройте HTTPS для $DOMAIN -> 127.0.0.1:$PORT вручную."
+else
+  command -v caddy >/dev/null || apt-get install -y -qq caddy >/dev/null
+  if ! grep -q "$DOMAIN" /etc/caddy/Caddyfile 2>/dev/null; then
+    [ -f /etc/caddy/Caddyfile ] && cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.bak.$(date +%s)
+    # Стандартный файл из пакета содержит только демо-сайт на :80 — его заменяем.
+    if grep -qE '^:80' /etc/caddy/Caddyfile 2>/dev/null && ! grep -qE '^[a-z0-9].*\{' /etc/caddy/Caddyfile; then
+      : > /etc/caddy/Caddyfile
+    fi
+    printf '\n%s {\n\treverse_proxy 127.0.0.1:%s\n}\n' "$DOMAIN" "$PORT" >> /etc/caddy/Caddyfile
+  fi
+  systemctl enable -q caddy
+  systemctl reload caddy || systemctl restart caddy
+  command -v ufw >/dev/null && ufw status | grep -q "Status: active" && ufw allow 80,443/tcp >/dev/null || true
+  echo "  ждём сертификат..."
+  for _ in $(seq 1 20); do curl -fsS "https://$DOMAIN/health" >/dev/null 2>&1 && break; sleep 3; done
+  if curl -fsS "https://$DOMAIN/health" >/dev/null 2>&1; then echo "  HTTPS работает"; else echo "  ⚠ https://$DOMAIN/health пока не отвечает (проверьте файрвол Hetzner: порты 80 и 443)"; fi
+fi
+
+cat <<EOF
+
+== Готово ==
+  Бот:              systemctl status $SERVICE   |   journalctl -u $SERVICE -f
+  API для Shortcut: https://$DOMAIN/api/event
+  Карта (Mini App): https://$DOMAIN/webapp/   -> @BotFather /setmenubutton
+EOF
