@@ -10,14 +10,16 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import time
 from datetime import date, timedelta
 from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting, plates, vehicle
+from . import accounting, neru_pay, plates, vehicle
 
+log = logging.getLogger("webapi")
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
 MAX_PAYMENT = 10_000  # сомони, защита от опечаток
 BACKDATE_DAYS = 6  # оплату можно отметить за сегодня и 6 предыдущих дней
@@ -55,9 +57,15 @@ def _ctx(request: web.Request):
     return app["store"], app["zones"], int(user["id"]), app["now"]()
 
 
+_SECRET = ""  # токен бота: подпись ссылок «Оплатить» (ставится в setup)
+
+
 def _report(store, zones, chat_id, at) -> dict:
     today = at.date()
+    due = accounting.day_summary(store, zones, chat_id, today, at)["due"]
     return {
+        "pay_amount": neru_pay.payable_amount(due),
+        "pay_path": f"/pay/start/{neru_pay.make_token(_SECRET, chat_id, today.isoformat())}",
         "ok": True,
         "now": at.strftime("%H:%M"),
         "plate": plates.pretty(store.car_settings(chat_id)["plate"]),
@@ -199,8 +207,49 @@ async def save_settings(request: web.Request):
     return _car(store, chat_id, at)
 
 
-def setup(app: web.Application, *, store, zones, bot_token: str, now) -> None:
+# ---------------------------------------------------------------- оплата: /pay/start/<подписанная ссылка>
+
+def _page(title: str, text: str, status: int = 200) -> web.Response:
+    body = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title>
+<style>body{{font:16px/1.45 -apple-system,system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;
+background:#0a1433 url(/webapp/bg.jpg) center bottom/cover;color:#f3f3fb}}.c{{margin:16px;padding:22px;border-radius:24px;
+background:rgba(24,20,52,.5);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.16);
+max-width:360px}}a{{color:#9db8ff}}</style></head><body><div class="c"><b>{title}</b><p>{text}</p></div></body></html>"""
+    return web.Response(text=body, content_type="text/html", status=status)
+
+
+async def pay_start(request: web.Request):
+    app = request.app
+    parsed = neru_pay.read_token(app["bot_token"], request.match_info["token"])
+    if not parsed:
+        return _page("Ссылка устарела", "Откройте оплату заново из бота «Бортжурнал».", 404)
+    chat_id, day_iso = parsed
+    at, store, zones = app["now"](), app["store"], app["zones"]
+    day = date.fromisoformat(day_iso)
+    plate = store.car_settings(chat_id)["plate"]
+    if not plate:
+        return _page("Нужен госномер", "Отправьте боту команду <b>/nomer 0101AA01</b> со своим номером и откройте оплату снова.")
+    amount = neru_pay.payable_amount(accounting.day_summary(store, zones, chat_id, day, at)["due"])
+    if not amount:
+        return _page("Платить нечего", f"За {day:%d.%m} всё уже отмечено как оплаченное.")
+    try:
+        form = await app["create_dc_form"](plate, amount)
+    except Exception:
+        log.exception("neru pay")
+        return _page("Не удалось открыть оплату",
+                     f"Оплатите на <a href='{accounting.PAY_URL}'>neru.tj/pay</a>: номер <b>{plates.pretty(plate)}</b>, "
+                     f"сумма <b>{amount}</b> сомони. Потом нажмите в боте «Я оплатил».", 502)
+    return web.Response(text=neru_pay.redirect_page(form, plates.pretty(plate), amount), content_type="text/html",
+                        headers={"Cache-Control": "no-store"})
+
+
+def setup(app: web.Application, *, store, zones, bot_token: str, now, create_dc_form=None) -> None:
+    global _SECRET
+    _SECRET = bot_token
     app["store"], app["zones"], app["bot_token"], app["now"] = store, zones, bot_token, now
+    app["create_dc_form"] = create_dc_form or neru_pay.create_dc_form
+    app.router.add_get("/pay/start/{token}", pay_start)
     app.router.add_get("/api/app/report", get_report)
     app.router.add_post("/api/app/payments", add_payment)
     app.router.add_delete("/api/app/payments/{id}", delete_payment)

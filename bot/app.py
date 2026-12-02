@@ -30,7 +30,7 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import accounting, plates, tariff, vehicle, webapi
+from . import accounting, neru_pay, plates, tariff, vehicle, webapi
 from .storage import Storage
 from .zones import find_zone, load_zones
 
@@ -100,17 +100,25 @@ def zone_rate(s) -> tariff.Rate:
 def plate_line(chat_id: int) -> str:
     plate = store.car_settings(chat_id)["plate"]
     if plate:
-        return f"Госномер для оплаты: <code>{plate}</code> (нажмите, чтобы скопировать)"
-    return "Укажите госномер: /nomer 0101AA01 — тогда его будет удобно скопировать для оплаты."
+        return f"Госномер: <code>{plate}</code> — номер и сумма подставятся в оплату сами."
+    return "Укажите госномер командой /nomer 0101AA01 — тогда кнопка «Оплатить» сразу откроет оплату с номером и суммой."
 
 
-def pay_markup(day, due: float) -> InlineKeyboardMarkup | None:
-    """Кнопки оплаты: страница Неру + «Я оплатил» (оплата записывается в отчёт)."""
-    if not due:
+def pay_url(chat_id: int, day) -> str:
+    """Подписанная ссылка: сервер заполнит форму Неру и откроет оплату DC. Без HTTPS — страница Неру."""
+    if PUBLIC_URL.startswith("https://") and store.car_settings(chat_id)["plate"]:
+        return f"{PUBLIC_URL}/pay/start/{neru_pay.make_token(BOT_TOKEN, chat_id, day.isoformat())}"
+    return accounting.PAY_URL
+
+
+def pay_markup(chat_id: int, day, due: float) -> InlineKeyboardMarkup | None:
+    """Кнопки оплаты: открыть оплату (номер и сумма уже заполнены) + «Я оплатил»."""
+    amount = neru_pay.payable_amount(due)
+    if not amount:
         return None
     return InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=f"Оплатить {due:g} сомони в Неру", url=accounting.PAY_URL)],
-        [InlineKeyboardButton(text=f"Я оплатил {due:g} сомони", callback_data=f"paid:{day.isoformat()}")],
+        [InlineKeyboardButton(text=f"Оплатить {amount} сомони", url=pay_url(chat_id, day))],
+        [InlineKeyboardButton(text=f"Я оплатил {amount} сомони", callback_data=f"paid:{day.isoformat()}")],
     ])
 
 
@@ -195,7 +203,7 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
         f"Стоимость: <b>{cost.total} сомони</b>\n"
         f"{balance_line(chat_id, today, ts)}"
         + (f"\n{plate_line(chat_id)}" if due else ""),
-        reply_markup=pay_markup(today, due) or main_keyboard(),
+        reply_markup=pay_markup(chat_id, today, due) or main_keyboard(),
     )
 
 
@@ -269,7 +277,7 @@ async def reminder_loop(bot: Bot):
                             f"Платное время закончилось. За {day:%d.%m} начислено <b>{d['charged']}</b>, "
                             f"оплачено <b>{d['paid']:g}</b> — осталось оплатить <b>{d['due']:g} сомони</b> "
                             f"до {d['deadline']}.\n{plate_line(chat_id)}",
-                            reply_markup=pay_markup(day, d["due"]),
+                            reply_markup=pay_markup(chat_id, day, d["due"]),
                         )
         except Exception:
             log.exception("reminder loop")
@@ -312,7 +320,7 @@ async def cmd_today(m: Message):
         + ("\n".join(lines) or "Стоянок нет")
         + f"\n\n{balance_line(m.chat.id, day, now())}"
         + (f"\n{plate_line(m.chat.id)}" if due else f"\nОтчёт за неделю — в «{BTN_CABINET}»."),
-        reply_markup=pay_markup(day, due) or main_keyboard(),
+        reply_markup=pay_markup(m.chat.id, day, due) or main_keyboard(),
     )
 
 

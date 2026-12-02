@@ -131,8 +131,11 @@ PAY_URL = "https://neru.tj/pay"  # форма оплаты Неру: госно�
 
 
 def record_due_payment(store, zones, chat_id: int, day: date, at: datetime) -> float:
-    """«Я оплатил»: записывает текущий долг за день. 0 — если платить было нечего."""
-    due = day_summary(store, zones, chat_id, day, at)["due"]
-    if due > 0:
-        store.add_payment(chat_id, day, due, at)
-    return due
+    """«Я оплатил»: записывает оплату долга за день (Неру принимает суммы, кратные 3 сомони).
+    0 — если платить было нечего."""
+    from .neru_pay import payable_amount
+
+    amount = payable_amount(day_summary(store, zones, chat_id, day, at)["due"])
+    if amount > 0:
+        store.add_payment(chat_id, day, amount, at)
+    return amount

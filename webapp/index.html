@@ -263,6 +263,46 @@ function nowCard(a) {
     </div>`;
 }
 
+// Оплата: сервер заполняет форму Неру (номер + сумма) и открывает платёжную страницу DC.
+let payPending = null;
+function payBlock(rep) {
+  if (!rep.pay_amount) return '';
+  if (!rep.plate_raw) return `
+    <form id="plate-form" style="margin-top:14px">
+      <input id="plate" type="text" autocapitalize="characters" placeholder="Госномер, напр. 0101 AA 01" required>
+      <button class="btn" type="submit">Сохранить номер и оплатить</button>
+    </form>`;
+  const confirmBar = payPending ? `
+    <div class="muted" style="margin-top:12px">Оплатили ${payPending} сомони в DC?</div>
+    <form id="paid-form" style="margin-top:6px"><button class="btn" type="submit">Да, записать ${payPending} сомони</button></form>` : '';
+  return `
+    <button class="btn" id="pay-btn" style="margin-top:14px;width:100%">Оплатить ${rep.pay_amount} сомони</button>
+    <div class="muted" style="margin-top:6px">Госномер ${esc(rep.plate)} и сумма подставятся сами — останется ввести карту. Неру принимает суммы, кратные 3 сомони.</div>
+    ${confirmBar}`;
+}
+function bindPay(rep) {
+  const btn = document.getElementById('pay-btn');
+  if (btn) btn.addEventListener('click', () => {
+    const url = location.origin + rep.pay_path;
+    payPending = rep.pay_amount;
+    if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank');
+    renderCabinet(rep);
+  });
+  const pf = document.getElementById('plate-form');
+  if (pf) pf.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { renderCabinet(await api('POST', '/api/app/car/settings', { plate: document.getElementById('plate').value, report: true })); }
+    catch (e) { notify(e.message); }
+  });
+  const paid = document.getElementById('paid-form');
+  if (paid) paid.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { const r = await api('POST', '/api/app/payments', { amount: payPending }); payPending = null; renderCabinet(r);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+    catch (e) { notify(e.message); }
+  });
+}
+
 function renderCabinet(rep) {
   lastReport = rep;
   const t = rep.today, w = rep.week;
@@ -295,6 +335,7 @@ function renderCabinet(rep) {
         <div class="stat"><div class="v">${money(t.due)}</div><div class="l">осталось</div></div>
       </div>
       ${status}
+      ${payBlock(rep)}
     </div>
 
     <div class="card glass">
@@ -342,6 +383,7 @@ function renderCabinet(rep) {
     </div>`;
 
   drawChart(w.days);
+  bindPay(rep);
   document.getElementById('pay').addEventListener('submit', async ev => {
     ev.preventDefault();
     try {
@@ -514,6 +556,15 @@ function renderCar(car) {
       <div class="muted" style="margin-top:6px">Залито за 30 дней: ${fmt1(sp.month.fuel_liters)} л</div>
     </div>
 
+    <div class="card glass">
+      <h2>Машина</h2>
+      <form id="plate-car-form">
+        <input id="plate-car" type="text" autocapitalize="characters" value="${esc(car.settings.plate_pretty || '')}" placeholder="Госномер, напр. 0101 AA 01">
+        <button class="btn" type="submit">Сохранить госномер</button>
+      </form>
+      <div class="muted" style="margin-top:6px">Нужен для оплаты парковки: номер подставится в форму Неру сам.</div>
+    </div>
+
     ${oilCard(car.oil)}
 
     <div class="card glass">
@@ -538,6 +589,12 @@ function renderCar(car) {
         odometer: document.getElementById('f-odo').value, station: document.getElementById('f-station').value, full: document.getElementById('f-full').checked })).car);
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     } catch (e) { notify(e.message); }
+  });
+  document.getElementById('plate-car-form').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    try { renderCar((await api('POST', '/api/app/car/settings', { plate: document.getElementById('plate-car').value })).car);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+    catch (e) { notify(e.message); }
   });
   document.querySelectorAll('.seg [data-kind]').forEach(b => b.addEventListener('click', () => { oilKind = b.dataset.kind; renderCar(lastCar); }));
   document.getElementById('oil-form').addEventListener('submit', async ev => {
