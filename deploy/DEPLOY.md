@@ -1,96 +1,74 @@
 # Развёртывание на сервере (Hetzner, Ubuntu/Debian)
 
-Бот работает как служба systemd в `/opt/neruparking`, Caddy даёт HTTPS-адрес
-для iPhone Shortcuts. Всё выполняется на сервере под root (`ssh root@<IP>`).
+Бот работает как служба systemd в `/opt/neruparking` под отдельным пользователем
+и на свободном порту (от 8081), рядом с другими ботами (Barber и т. п.), не трогая их.
+HTTPS-адрес даёт Caddy через бесплатный домен `neruparking.<IP-через-дефисы>.sslip.io`.
 
-## 0. Посмотреть, что уже есть на сервере
+Всё выполняется на сервере под root: `ssh root@<IP сервера>`.
 
-Там уже работает бот Barber — не сломать его:
-
-```bash
-systemctl list-units --type=service | grep -i -E "barber|bot"
-ss -ltnp | grep -E ":(80|443|8080|8081)\b"   # какие порты заняты
-which caddy nginx docker
-```
-
-- Если порт 8081 занят — возьмите другой (в `.env` и в Caddyfile).
-- Если 80/443 уже занимает **nginx** — пропустите шаг 4 и проксируйте весь домен
-  бота в бот: `location / { proxy_pass http://127.0.0.1:8081; }`.
-- Если стоит **Caddy** — допишите блок из `deploy/Caddyfile` в `/etc/caddy/Caddyfile`.
-
-## 1. Код
-
-Репозиторий приватный, поэтому нужен ключ доступа только на чтение:
+## 1. Ключ доступа к приватному репозиторию
 
 ```bash
 ssh-keygen -t ed25519 -N "" -f /root/.ssh/neruparking_deploy
 cat /root/.ssh/neruparking_deploy.pub
 ```
 
-Публичный ключ добавить на GitHub: репозиторий → Settings → Deploy keys →
-Add deploy key (без галочки «Allow write access»). Затем:
+Скопировать выведенную строку → GitHub → репозиторий NeruParking → Settings →
+Deploy keys → Add deploy key. Название любое, галочку «Allow write access» не ставить.
+
+## 2. Скачать код
 
 ```bash
-apt-get update && apt-get install -y git python3-venv
-useradd --system --home /opt/neruparking --shell /usr/sbin/nologin neruparking || true
+apt-get update && apt-get install -y git
 GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy -o StrictHostKeyChecking=accept-new" \
   git clone git@github.com:theDaemon-o13/NeruParking.git /opt/neruparking
-cd /opt/neruparking
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-## 2. Настройки
+## 3. Установить
 
 ```bash
-cp .env.example .env && nano .env
+bash /opt/neruparking/deploy/install.sh
 ```
 
-```
-BOT_TOKEN=<токен от BotFather>
-PUBLIC_URL=https://neruparking.<IP-через-дефисы>.sslip.io
-PORT=8081
-DB_PATH=/opt/neruparking/parking.db
-```
+Скрипт:
+- покажет, какие службы и порты уже заняты;
+- поставит Python-окружение и зависимости;
+- спросит токен бота и создаст `/opt/neruparking/.env` (порт и адрес подберёт сам);
+- запустит службу `neruparking` и проверит, что бот подключился к Телеграму;
+- настроит HTTPS через Caddy. Если на сервере уже nginx или 80/443 заняты другим,
+  Caddy не ставит, а подскажет, что добавить вручную;
+- в конце выведет адрес API для Shortcut и адрес карты.
 
-```bash
-chmod 600 .env && chown -R neruparking: /opt/neruparking
-```
+Один токен — одна копия бота: перед запуском остановите бота, запущенного
+в другом месте, иначе Телеграм вернёт `Conflict: terminated by other getUpdates request`.
 
-## 3. Служба
+Если HTTPS не отвечает — проверьте Firewall в панели Hetzner (Cloud Console →
+Firewalls): нужны входящие TCP 80 и 443.
 
-```bash
-cp deploy/neruparking.service /etc/systemd/system/
-systemctl daemon-reload && systemctl enable --now neruparking
-systemctl status neruparking --no-pager
-journalctl -u neruparking -n 30 --no-pager   # должно быть «Run polling for bot @NeruParkingBot»
-```
+## 4. Кнопка «Карта»
 
-Один токен — один запущенный бот. Если бот запущен где-то ещё (например,
-тестовый), Телеграм вернёт `Conflict: terminated by other getUpdates request`.
-
-## 4. HTTPS (если на сервере ещё нет веб-сервера)
-
-```bash
-apt-get install -y caddy
-cp deploy/Caddyfile /etc/caddy/Caddyfile
-nano /etc/caddy/Caddyfile        # подставить IP через дефисы
-systemctl reload caddy
-curl https://neruparking.<IP-через-дефисы>.sslip.io/health   # {"ok": true}
-```
-
-Карта: `https://neruparking.<IP-через-дефисы>.sslip.io/webapp/` — этот адрес
-указать в @BotFather → `/setmenubutton`.
-
-Если включён файрвол: `ufw allow 80,443/tcp`.
+@BotFather → `/setmenubutton` → @NeruParkingBot → адрес карты из вывода скрипта
+(`https://neruparking.<IP-через-дефисы>.sslip.io/webapp/`).
 
 ## Обновление
 
 ```bash
-cd /opt/neruparking
-GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy" git pull
-.venv/bin/pip install -r requirements.txt
-chown -R neruparking: /opt/neruparking
-systemctl restart neruparking
+bash /opt/neruparking/deploy/install.sh
 ```
 
-Обновить зоны neru.tj: `sudo -u neruparking .venv/bin/python scripts/update_zones.py && systemctl restart neruparking`.
+Тот же скрипт: подтянет новый код (`git pull`), обновит зависимости и перезапустит
+бота; `.env` и базу не трогает.
+
+Обновить зоны neru.tj:
+
+```bash
+cd /opt/neruparking && sudo -u neruparking .venv/bin/python scripts/update_zones.py && systemctl restart neruparking
+```
+
+## Полезное
+
+```bash
+systemctl status neruparking          # состояние
+journalctl -u neruparking -f          # журнал в реальном времени
+nano /opt/neruparking/.env && systemctl restart neruparking   # сменить настройки
+```
