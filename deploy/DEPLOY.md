@@ -54,14 +54,34 @@ Firewalls): нужны входящие TCP 80 и 443.
 @BotFather → `/setmenubutton` → @NeruParkingBot → адрес карты из вывода скрипта
 (`https://neruparking.<IP-через-дефисы>.sslip.io/webapp/`).
 
-## Обновление
+## Обновление (CI/CD)
+
+Вручную ничего делать не нужно:
+
+- **CI** — GitHub Actions (`.github/workflows/tests.yml`) прогоняет тесты на каждом PR
+  и push в `main`.
+- **CD** — на сервере таймер `neruparking-update.timer` каждые 2 минуты делает
+  `git fetch`; если в `main` появились новые коммиты, запускает
+  `deploy/install.sh` в режиме автообновления: `git pull`, зависимости,
+  перезапуск бота. `.env`, база и Caddy не меняются.
+
+То есть: слили PR в `main` → через ~2 минуты новая версия работает на сервере.
+Таймер ставит `install.sh` (при первом запуске после появления этой функции).
+
+```bash
+systemctl list-timers neruparking-update.timer       # когда следующая проверка
+journalctl -u neruparking-update -n 30 --no-pager    # журнал обновлений
+systemctl disable --now neruparking-update.timer     # выключить автообновление
+```
+
+Обновить вручную (то же самое, что делает таймер):
 
 ```bash
 bash /opt/neruparking/deploy/install.sh
 ```
 
-Тот же скрипт: подтянет новый код (`git pull`), обновит зависимости и перезапустит
-бота; `.env` и базу не трогает.
+Всё, что попадает в `main`, автоматически выполняется на сервере под root —
+сливайте в `main` только проверенные изменения.
 
 Обновить зоны neru.tj:
 

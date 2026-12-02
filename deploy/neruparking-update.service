@@ -1,0 +1,9 @@
+[Unit]
+Description=NeruParking: check GitHub for a new version and deploy it
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Environment=HOME=/root
+ExecStart=/bin/bash /opt/neruparking/deploy/auto-update.sh
