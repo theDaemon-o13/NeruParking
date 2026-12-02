@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS car_settings (
     chat_id             INTEGER PRIMARY KEY,
     oil_interval_km     INTEGER NOT NULL DEFAULT 8000,
     oil_interval_months INTEGER NOT NULL DEFAULT 12,
-    fuel                TEXT NOT NULL DEFAULT 'АИ-92'
+    fuel                TEXT NOT NULL DEFAULT 'АИ-92',
+    plate               TEXT NOT NULL DEFAULT ''   -- госномер, нормализованный (0101AA01)
 );
 CREATE TABLE IF NOT EXISTS notices (       -- разовые напоминания (масло и т. п.)
     chat_id INTEGER NOT NULL,
@@ -84,6 +85,14 @@ class Storage:
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        self._migrate()
+
+    def _migrate(self):
+        """Добавляет колонки, появившиеся после первого запуска (CREATE TABLE IF NOT EXISTS их не добавит)."""
+        cols = {r["name"] for r in self.db.execute("PRAGMA table_info(car_settings)")}
+        if "plate" not in cols:
+            self.db.execute("ALTER TABLE car_settings ADD COLUMN plate TEXT NOT NULL DEFAULT ''")
+            self.db.commit()
 
     # --- пользователи ---
     def token_for(self, chat_id: int) -> str:
@@ -225,14 +234,15 @@ class Storage:
         row = self.db.execute("SELECT * FROM car_settings WHERE chat_id=?", (chat_id,)).fetchone()
         if row:
             return dict(row)
-        return {"chat_id": chat_id, "oil_interval_km": 8000, "oil_interval_months": 12, "fuel": "АИ-92"}
+        return {"chat_id": chat_id, "oil_interval_km": 8000, "oil_interval_months": 12, "fuel": "АИ-92", "plate": ""}
 
     def save_car_settings(self, chat_id: int, **fields) -> dict:
         cur = self.car_settings(chat_id)
         cur.update({k: v for k, v in fields.items() if v is not None})
         self.db.execute(
-            "INSERT OR REPLACE INTO car_settings (chat_id, oil_interval_km, oil_interval_months, fuel) VALUES (?,?,?,?)",
-            (chat_id, cur["oil_interval_km"], cur["oil_interval_months"], cur["fuel"]),
+            "INSERT OR REPLACE INTO car_settings (chat_id, oil_interval_km, oil_interval_months, fuel, plate)"
+            " VALUES (?,?,?,?,?)",
+            (chat_id, cur["oil_interval_km"], cur["oil_interval_months"], cur["fuel"], cur["plate"]),
         )
         self.db.commit()
         return cur

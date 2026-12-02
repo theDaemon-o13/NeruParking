@@ -125,3 +125,14 @@ def active_session(store, zones, chat_id: int, at: datetime) -> dict | None:
         "hours": rate.hours_text(),
         "price": rate.price_per_hour,
     }
+
+
+PAY_URL = "https://neru.tj/pay"  # форма оплаты Неру: госномер + сумма (подставить в ссылке нельзя)
+
+
+def record_due_payment(store, zones, chat_id: int, day: date, at: datetime) -> float:
+    """«Я оплатил»: записывает текущий долг за день. 0 — если платить было нечего."""
+    due = day_summary(store, zones, chat_id, day, at)["due"]
+    if due > 0:
+        store.add_payment(chat_id, day, due, at)
+    return due

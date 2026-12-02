@@ -16,7 +16,7 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting, vehicle
+from . import accounting, plates, vehicle
 
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
 MAX_PAYMENT = 10_000  # сомони, защита от опечаток
@@ -60,6 +60,9 @@ def _report(store, zones, chat_id, at) -> dict:
     return {
         "ok": True,
         "now": at.strftime("%H:%M"),
+        "plate": plates.pretty(store.car_settings(chat_id)["plate"]),
+        "plate_raw": store.car_settings(chat_id)["plate"],
+        "pay_url": accounting.PAY_URL,
         "active": accounting.active_session(store, zones, chat_id, at),
         "today": accounting.day_summary(store, zones, chat_id, today, at),
         "week": accounting.week_report(store, zones, chat_id, today, at),
@@ -186,10 +189,13 @@ async def save_settings(request: web.Request):
         d = await request.json()
         km = _num(d.get("oil_interval_km"), "интервал замены, км", 1000, 30000, False)
         months = _num(d.get("oil_interval_months"), "интервал замены, мес", 1, 36, False)
+        plate = plates.normalize(d["plate"]) if d.get("plate") not in (None, "") else None
     except (ValueError, TypeError) as e:
         return _bad(e)
     store.save_car_settings(chat_id, oil_interval_km=int(km) if km else None,
-                            oil_interval_months=int(months) if months else None)
+                            oil_interval_months=int(months) if months else None, plate=plate)
+    if d.get("report"):  # сохранили номер из Кабинета — вернуть отчёт Кабинета
+        return web.json_response(_report(store, request.app["zones"], chat_id, at))
     return _car(store, chat_id, at)
 
 

@@ -142,8 +142,9 @@ def car_report(store, chat_id: int, at: datetime) -> dict:
         s["total"] = round(s["fuel"] + s["oil"] + s["parking"], 2)
         periods[name] = s
 
+    from .plates import pretty
     return {
-        "settings": settings,
+        "settings": {**settings, "plate_pretty": pretty(settings.get("plate", ""))},
         "fuel_types": FUEL_TYPES,
         "odometer": current_odometer(fuel_logs, oil_logs),
         "consumption": cons,

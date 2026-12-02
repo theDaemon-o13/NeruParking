@@ -19,6 +19,9 @@ from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     BotCommand,
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
     KeyboardButton,
     MenuButtonWebApp,
     Message,
@@ -27,7 +30,7 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import accounting, tariff, vehicle, webapi
+from . import accounting, plates, tariff, vehicle, webapi
 from .storage import Storage
 from .zones import find_zone, load_zones
 
@@ -92,6 +95,23 @@ def main_keyboard() -> ReplyKeyboardMarkup:
 
 def zone_rate(s) -> tariff.Rate:
     return accounting.zone_rate(s["zone_id"], zones)
+
+
+def plate_line(chat_id: int) -> str:
+    plate = store.car_settings(chat_id)["plate"]
+    if plate:
+        return f"Госномер для оплаты: <code>{plate}</code> (нажмите, чтобы скопировать)"
+    return "Укажите госномер: /nomer 0101AA01 — тогда его будет удобно скопировать для оплаты."
+
+
+def pay_markup(day, due: float) -> InlineKeyboardMarkup | None:
+    """Кнопки оплаты: страница Неру + «Я оплатил» (оплата записывается в отчёт)."""
+    if not due:
+        return None
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text=f"Оплатить {due:g} сомони в Неру", url=accounting.PAY_URL)],
+        [InlineKeyboardButton(text=f"Я оплатил {due:g} сомони", callback_data=f"paid:{day.isoformat()}")],
+    ])
 
 
 def balance_line(chat_id: int, day, at: datetime) -> str:
@@ -167,14 +187,15 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
     store.close_session(s["id"], chat_id, end, cost.total, cost.per_day)
     minutes = int((end - start).total_seconds() // 60)
     today = tariff.billing_day(ts)
+    due = accounting.day_summary(store, zones, chat_id, today, ts)["due"]
     await bot.send_message(
         chat_id,
         f"{silent_prefix}<b>Стоянка завершена</b>: {hm(start)}–{hm(end)} ({minutes} мин, из них платных {cost.paid_minutes})\n"
         f"Зона: {escape(s['zone_name'] or '')}\n"
         f"Стоимость: <b>{cost.total} сомони</b>\n"
-        f"{balance_line(chat_id, today, ts)}\n"
-        f"Оплатили в Неру — отметьте сумму в «{BTN_CABINET}».",
-        reply_markup=main_keyboard(),
+        f"{balance_line(chat_id, today, ts)}"
+        + (f"\n{plate_line(chat_id)}" if due else ""),
+        reply_markup=pay_markup(today, due) or main_keyboard(),
     )
 
 
@@ -247,7 +268,8 @@ async def reminder_loop(bot: Bot):
                             chat_id,
                             f"Платное время закончилось. За {day:%d.%m} начислено <b>{d['charged']}</b>, "
                             f"оплачено <b>{d['paid']:g}</b> — осталось оплатить <b>{d['due']:g} сомони</b> "
-                            f"до {d['deadline']}.",
+                            f"до {d['deadline']}.\n{plate_line(chat_id)}",
+                            reply_markup=pay_markup(day, d["due"]),
                         )
         except Exception:
             log.exception("reminder loop")
@@ -284,18 +306,59 @@ async def cmd_today(m: Message):
         en = datetime.fromisoformat(s["end_ts"]) if s["end_ts"] else None
         cost = s["cost"] if en else f"~{running_cost(s, now())} (идёт)"
         lines.append(f"{hm(st)}–{hm(en) if en else '…'} {escape(s['zone_name'] or '')}: {cost}")
+    due = accounting.day_summary(store, zones, m.chat.id, day, now())["due"]
     await m.answer(
         f"Стоянки за {day:%d.%m}\n"
         + ("\n".join(lines) or "Стоянок нет")
-        + f"\n\n{balance_line(m.chat.id, day, now())}\n"
-        f"Отчёт за неделю и отметка оплат — в «{BTN_CABINET}».",
-        reply_markup=main_keyboard(),
+        + f"\n\n{balance_line(m.chat.id, day, now())}"
+        + (f"\n{plate_line(m.chat.id)}" if due else f"\nОтчёт за неделю — в «{BTN_CABINET}»."),
+        reply_markup=pay_markup(day, due) or main_keyboard(),
     )
 
 
 @dp.message(Command("stop"))
 async def cmd_stop(m: Message, bot: Bot):
     await handle_leave(bot, m.chat.id, now())
+
+
+@dp.callback_query(F.data.startswith("paid:"))
+async def on_paid(cq: CallbackQuery):
+    try:
+        day = datetime.fromisoformat(cq.data.split(":", 1)[1]).date()
+    except ValueError:
+        await cq.answer()
+        return
+    chat_id = cq.message.chat.id if cq.message else cq.from_user.id
+    amount = accounting.record_due_payment(store, zones, chat_id, day, now())
+    if not amount:
+        await cq.answer(f"За {day:%d.%m} платить нечего — всё уже отмечено.", show_alert=True)
+        return
+    await cq.answer("Оплата записана")
+    if cq.message:
+        await cq.message.edit_reply_markup(reply_markup=None)
+        await cq.message.answer(
+            f"Записал оплату <b>{amount:g} сомони</b> за {day:%d.%m}.\n{balance_line(chat_id, day, now())}",
+            reply_markup=main_keyboard(),
+        )
+
+
+@dp.message(Command("nomer"))
+async def cmd_nomer(m: Message):
+    arg = (m.text or "").split(maxsplit=1)
+    if len(arg) < 2:
+        cur = store.car_settings(m.chat.id)["plate"]
+        await m.answer(
+            (f"Сейчас: <code>{cur}</code>\n" if cur else "")
+            + "Чтобы указать госномер, отправьте: /nomer 0101AA01", reply_markup=main_keyboard())
+        return
+    try:
+        plate = plates.normalize(arg[1])
+    except ValueError as e:
+        await m.answer(str(e), reply_markup=main_keyboard())
+        return
+    store.save_car_settings(m.chat.id, plate=plate)
+    warn = "" if plates.is_standard(plate) else "\nФормат необычный — проверьте, что номер введён верно."
+    await m.answer(f"Госномер сохранён: <code>{plate}</code>{warn}", reply_markup=main_keyboard())
 
 
 @dp.message(F.text == BTN_LEAVE)
@@ -387,6 +450,7 @@ async def setup_bot_ui(bot: Bot) -> None:
             BotCommand(command="start", description="Кнопки и как пользоваться"),
             BotCommand(command="today", description="Итог за день"),
             BotCommand(command="stop", description="Завершить стоянку"),
+            BotCommand(command="nomer", description="Госномер машины для оплаты"),
         ])
         if WEBAPP_URL:
             await bot.set_chat_menu_button(
