@@ -14,8 +14,8 @@ which caddy nginx docker
 ```
 
 - Если порт 8081 занят — возьмите другой (в `.env` и в Caddyfile).
-- Если 80/443 уже занимает **nginx** — пропустите шаг 4 и добавьте в nginx
-  `location /api/ { proxy_pass http://127.0.0.1:8081; }`.
+- Если 80/443 уже занимает **nginx** — пропустите шаг 4 и проксируйте весь домен
+  бота в бот: `location / { proxy_pass http://127.0.0.1:8081; }`.
 - Если стоит **Caddy** — допишите блок из `deploy/Caddyfile` в `/etc/caddy/Caddyfile`.
 
 ## 1. Код
@@ -47,7 +47,6 @@ cp .env.example .env && nano .env
 
 ```
 BOT_TOKEN=<токен от BotFather>
-WEBAPP_URL=https://thedaemon-o13.github.io/NeruParking/webapp/
 PUBLIC_URL=https://neruparking.<IP-через-дефисы>.sslip.io
 PORT=8081
 DB_PATH=/opt/neruparking/parking.db
@@ -78,6 +77,9 @@ nano /etc/caddy/Caddyfile        # подставить IP через дефис
 systemctl reload caddy
 curl https://neruparking.<IP-через-дефисы>.sslip.io/health   # {"ok": true}
 ```
+
+Карта: `https://neruparking.<IP-через-дефисы>.sslip.io/webapp/` — этот адрес
+указать в @BotFather → `/setmenubutton`.
 
 Если включён файрвол: `ufw allow 80,443/tcp`.
 
