@@ -27,7 +27,7 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import accounting, tariff, webapi
+from . import accounting, tariff, vehicle, webapi
 from .storage import Storage
 from .zones import find_zone, load_zones
 
@@ -73,14 +73,17 @@ def map_link(lat: float, lon: float) -> str:
     return f"https://maps.google.com/?q={lat},{lon}"
 
 
-BTN_PARK, BTN_LEAVE, BTN_CABINET = "Припарковался", "Уехал", "Кабинет"
+BTN_PARK, BTN_LEAVE, BTN_CABINET, BTN_FUEL = "Припарковался", "Уехал", "Кабинет", "Заправился"
 
 
 def main_keyboard() -> ReplyKeyboardMarkup:
     """Постоянная клавиатура: работает на любом телефоне, без автоматизаций."""
     rows = [[KeyboardButton(text=BTN_PARK, request_location=True), KeyboardButton(text=BTN_LEAVE)]]
     if WEBAPP_URL:
-        rows.append([KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL))])
+        rows.append([
+            KeyboardButton(text=BTN_FUEL, web_app=WebAppInfo(url=f"{WEBAPP_URL}?screen=fuel")),
+            KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL)),
+        ])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True,
                                input_field_placeholder="Оставили машину? Нажмите «Припарковался»")
 
@@ -183,6 +186,32 @@ def running_cost(s, at: datetime) -> int:
     return running(s, at).total
 
 
+async def oil_reminders(bot: Bot, t: datetime) -> None:
+    """Один раз на каждую замену: «скоро» (≤500 км или ≤30 дней) и «пора»."""
+    for chat_id in store.users():
+        oil_logs = store.oil_logs(chat_id)
+        if not oil_logs:
+            continue
+        st = vehicle.oil_status(oil_logs, store.fuel_logs(chat_id), store.car_settings(chat_id), t.date())
+        if not st["known"] or st["level"] == "ok":
+            continue
+        if not store.notice_once(chat_id, f"oil:{st['last_id']}:{st['level']}"):
+            continue
+        left = []
+        if st["km_left"] is not None:
+            left.append(f"{st['km_left']} км" if st["km_left"] > 0 else f"пробег превышен на {-st['km_left']} км")
+        left.append(f"до {st['due_date'][8:10]}.{st['due_date'][5:7]}.{st['due_date'][:4]}")
+        head = "Пора менять масло" if st["level"] == "due" else "Скоро замена масла"
+        await bot.send_message(
+            chat_id,
+            f"<b>{head}</b>: {', '.join(left)}.\n"
+            f"Последняя замена — {st['last_day'][8:10]}.{st['last_day'][5:7]}"
+            + (f" на {st['last_km']} км" if st["last_km"] is not None else "")
+            + f". После замены отметьте её в «{BTN_CABINET}» → «Авто».",
+            reply_markup=main_keyboard(),
+        )
+
+
 async def reminder_loop(bot: Bot):
     """Раз в минуту: конец бесплатных минут, каждый новый начатый час, итог дня в 22:00."""
     while True:
@@ -206,6 +235,9 @@ async def reminder_loop(bot: Bot):
                         s["chat_id"], f"Начался новый платный час. Сейчас: <b>{cost} сомони</b>."
                     )
 
+            if 10 <= t.hour < 20:
+                await oil_reminders(bot, t)
+
             day = tariff.billing_day(t)
             if t >= tariff.pay_deadline(day) - REMIND_BEFORE_DEADLINE:
                 for chat_id in store.users():
@@ -228,11 +260,12 @@ async def reminder_loop(bot: Bot):
 async def cmd_start(m: Message):
     token = store.token_for(m.chat.id)
     await m.answer(
-        "Я считаю платные парковки Душанбе по зонам neru.tj.\n\n"
+        "<b>Бортжурнал</b> вашей машины: парковки Душанбе, заправки и масло.\n\n"
         f"<b>{BTN_PARK}</b> — отправит геопозицию: я проверю зону и запущу счётчик.\n"
         f"<b>{BTN_LEAVE}</b> — остановлю счётчик и посчитаю сумму.\n"
-        f"<b>{BTN_CABINET}</b> — оплаты, отчёт за неделю и карта зон.\n\n"
-        "Платно 07:00–22:00, 3 сомони за каждый начатый час, первые 10 минут бесплатно. "
+        f"<b>{BTN_FUEL}</b> — запишите литры, цену и пробег: посчитаю расход и стоимость километра.\n"
+        f"<b>{BTN_CABINET}</b> — оплаты парковок, расходы на машину, масло, карта зон.\n\n"
+        "Парковка: платно 07:00–22:00, 3 сомони за каждый начатый час, первые 10 минут бесплатно. "
         "Кошелька в Неру нет — сумму за день оплатите до 23:00.\n\n"
         "На компьютере кнопка геопозиции не работает — отправьте её через скрепку.\n\n"
         "<b>Необязательно: автоматически с iPhone</b>\n"

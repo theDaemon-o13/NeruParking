@@ -38,6 +38,39 @@ CREATE TABLE IF NOT EXISTS payments (    -- оплаты, которые пол�
     amount     REAL NOT NULL,             -- сомони
     created_ts TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS fuel_logs (    -- заправки
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    chat_id   INTEGER NOT NULL,
+    ts        TEXT NOT NULL,
+    odometer  INTEGER,                    -- км по одометру (может быть не указан)
+    liters    REAL NOT NULL,
+    price     REAL NOT NULL,              -- сомони за литр
+    total     REAL NOT NULL,              -- сомони
+    fuel      TEXT NOT NULL,              -- АИ-92, ДТ, газ...
+    full      INTEGER NOT NULL,           -- залит полный бак
+    station   TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS oil_logs (     -- замены и доливы масла
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    chat_id   INTEGER NOT NULL,
+    ts        TEXT NOT NULL,
+    kind      TEXT NOT NULL,              -- change | topup
+    odometer  INTEGER,
+    liters    REAL,
+    oil       TEXT NOT NULL DEFAULT '',   -- марка/вязкость
+    cost      REAL NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS car_settings (
+    chat_id             INTEGER PRIMARY KEY,
+    oil_interval_km     INTEGER NOT NULL DEFAULT 8000,
+    oil_interval_months INTEGER NOT NULL DEFAULT 12,
+    fuel                TEXT NOT NULL DEFAULT 'АИ-92'
+);
+CREATE TABLE IF NOT EXISTS notices (       -- разовые напоминания (масло и т. п.)
+    chat_id INTEGER NOT NULL,
+    key     TEXT NOT NULL,
+    PRIMARY KEY (chat_id, key)
+);
 CREATE TABLE IF NOT EXISTS daily_notices (
     chat_id INTEGER NOT NULL,
     day     TEXT NOT NULL,
@@ -157,6 +190,58 @@ class Storage:
             "SELECT * FROM sessions WHERE chat_id=? AND day BETWEEN ? AND ? ORDER BY start_ts",
             (chat_id, first.isoformat(), last.isoformat()),
         ).fetchall()
+
+    # --- машина: заправки, масло, настройки ---
+    def add_fuel(self, chat_id, ts: datetime, liters, price, total, fuel, full, odometer=None, station="") -> int:
+        cur = self.db.execute(
+            "INSERT INTO fuel_logs (chat_id, ts, odometer, liters, price, total, fuel, full, station)"
+            " VALUES (?,?,?,?,?,?,?,?,?)",
+            (chat_id, ts.isoformat(), odometer, round(liters, 2), round(price, 2), round(total, 2), fuel, int(full), station),
+        )
+        self.db.commit()
+        return cur.lastrowid
+
+    def fuel_logs(self, chat_id: int):
+        return self.db.execute("SELECT * FROM fuel_logs WHERE chat_id=? ORDER BY ts", (chat_id,)).fetchall()
+
+    def add_oil(self, chat_id, ts: datetime, kind, odometer=None, liters=None, oil="", cost=0.0) -> int:
+        cur = self.db.execute(
+            "INSERT INTO oil_logs (chat_id, ts, kind, odometer, liters, oil, cost) VALUES (?,?,?,?,?,?,?)",
+            (chat_id, ts.isoformat(), kind, odometer, liters, oil, round(cost or 0, 2)),
+        )
+        self.db.commit()
+        return cur.lastrowid
+
+    def oil_logs(self, chat_id: int):
+        return self.db.execute("SELECT * FROM oil_logs WHERE chat_id=? ORDER BY ts", (chat_id,)).fetchall()
+
+    def delete_log(self, table: str, chat_id: int, log_id: int) -> bool:
+        assert table in ("fuel_logs", "oil_logs")
+        cur = self.db.execute(f"DELETE FROM {table} WHERE id=? AND chat_id=?", (log_id, chat_id))
+        self.db.commit()
+        return cur.rowcount > 0
+
+    def car_settings(self, chat_id: int) -> dict:
+        row = self.db.execute("SELECT * FROM car_settings WHERE chat_id=?", (chat_id,)).fetchone()
+        if row:
+            return dict(row)
+        return {"chat_id": chat_id, "oil_interval_km": 8000, "oil_interval_months": 12, "fuel": "АИ-92"}
+
+    def save_car_settings(self, chat_id: int, **fields) -> dict:
+        cur = self.car_settings(chat_id)
+        cur.update({k: v for k, v in fields.items() if v is not None})
+        self.db.execute(
+            "INSERT OR REPLACE INTO car_settings (chat_id, oil_interval_km, oil_interval_months, fuel) VALUES (?,?,?,?)",
+            (chat_id, cur["oil_interval_km"], cur["oil_interval_months"], cur["fuel"]),
+        )
+        self.db.commit()
+        return cur
+
+    def notice_once(self, chat_id: int, key: str) -> bool:
+        """True, если такого напоминания ещё не было (и помечает его отправленным)."""
+        cur = self.db.execute("INSERT OR IGNORE INTO notices VALUES (?,?)", (chat_id, key))
+        self.db.commit()
+        return cur.rowcount == 1
 
     def users(self):
         return [r["chat_id"] for r in self.db.execute("SELECT chat_id FROM users")]

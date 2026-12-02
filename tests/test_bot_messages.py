@@ -32,3 +32,16 @@ def test_leave_without_parking_messages(monkeypatch):
     st.add_payment(5, date(2026, 12, 2), 6, now)
     asyncio.run(A.handle_leave(b, 5, now))
     assert b.sent[-1].startswith("Неоплаченных парковок нет.")
+
+
+def test_oil_reminder_once(monkeypatch):
+    st = Storage(":memory:")
+    monkeypatch.setattr(A, "store", st)
+    st.token_for(7)
+    st.add_oil(7, datetime(2025, 11, 1), "change", 10_000, oil="5W-40")
+    b = FakeBot()
+    t = datetime(2026, 12, 2, 12, 0)
+    asyncio.run(A.oil_reminders(b, t))
+    assert len(b.sent) == 1 and b.sent[0].startswith("<b>Пора менять масло</b>")
+    asyncio.run(A.oil_reminders(b, t))
+    assert len(b.sent) == 1  # повторно не шлём

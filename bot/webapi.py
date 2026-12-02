@@ -16,7 +16,7 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting
+from . import accounting, vehicle
 
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
 MAX_PAYMENT = 10_000  # сомони, защита от опечаток
@@ -98,8 +98,108 @@ async def delete_payment(request: web.Request):
     return web.json_response(_report(store, zones, chat_id, at))
 
 
+# ---------------------------------------------------------------- машина
+
+def _num(v, name: str, lo: float, hi: float, required: bool = True):
+    if v in (None, ""):
+        if required:
+            raise ValueError(f"Укажите: {name}")
+        return None
+    x = float(str(v).replace(",", ".").replace(" ", ""))
+    if not (lo <= x <= hi):
+        raise ValueError(f"{name}: от {lo:g} до {hi:g}")
+    return x
+
+
+def _car(store, chat_id, at):
+    return web.json_response({"ok": True, "car": vehicle.car_report(store, chat_id, at)})
+
+
+def _bad(e: Exception):
+    return web.json_response({"ok": False, "error": str(e)}, status=400)
+
+
+async def get_car(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    return _car(store, chat_id, at)
+
+
+async def add_fuel(request: web.Request):
+    """Заправка: любые два из трёх (литры, цена за литр, сумма) — третье считаем."""
+    store, _, chat_id, at = _ctx(request)
+    try:
+        d = await request.json()
+        liters = _num(d.get("liters"), "литры", 0.1, 300, False)
+        price = _num(d.get("price"), "цена за литр", 0.1, 200, False)
+        total = _num(d.get("total"), "сумма", 0.1, 20_000, False)
+        if liters and price and not total:
+            total = liters * price
+        elif liters and total and not price:
+            price = total / liters
+        elif price and total and not liters:
+            liters = total / price
+        if not (liters and price and total):
+            raise ValueError("Укажите два значения из трёх: литры, цена за литр, сумма")
+        odometer = _num(d.get("odometer"), "пробег", 0, 3_000_000, False)
+        fuel = str(d.get("fuel") or "").strip()[:20] or store.car_settings(chat_id)["fuel"]
+        station = str(d.get("station") or "").strip()[:80]
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.add_fuel(chat_id, at, liters, price, total, fuel, bool(d.get("full")),
+                   int(odometer) if odometer is not None else None, station)
+    store.save_car_settings(chat_id, fuel=fuel)
+    return _car(store, chat_id, at)
+
+
+async def add_oil(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    try:
+        d = await request.json()
+        kind = d.get("kind")
+        if kind not in ("change", "topup"):
+            raise ValueError("Тип записи: замена или долив")
+        odometer = _num(d.get("odometer"), "пробег", 0, 3_000_000, kind == "change")
+        liters = _num(d.get("liters"), "литры масла", 0.05, 20, kind == "topup")
+        cost = _num(d.get("cost"), "стоимость", 0, 20_000, False) or 0
+        oil = str(d.get("oil") or "").strip()[:60]
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.add_oil(chat_id, at, kind, int(odometer) if odometer is not None else None, liters, oil, cost)
+    return _car(store, chat_id, at)
+
+
+async def delete_car_log(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    table = {"fuel": "fuel_logs", "oil": "oil_logs"}.get(request.match_info["kind"])
+    try:
+        log_id = int(request.match_info["id"])
+    except ValueError:
+        raise web.HTTPNotFound()
+    if not table or not store.delete_log(table, chat_id, log_id):
+        return web.json_response({"ok": False, "error": "Запись не найдена"}, status=404)
+    return _car(store, chat_id, at)
+
+
+async def save_settings(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    try:
+        d = await request.json()
+        km = _num(d.get("oil_interval_km"), "интервал замены, км", 1000, 30000, False)
+        months = _num(d.get("oil_interval_months"), "интервал замены, мес", 1, 36, False)
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.save_car_settings(chat_id, oil_interval_km=int(km) if km else None,
+                            oil_interval_months=int(months) if months else None)
+    return _car(store, chat_id, at)
+
+
 def setup(app: web.Application, *, store, zones, bot_token: str, now) -> None:
     app["store"], app["zones"], app["bot_token"], app["now"] = store, zones, bot_token, now
     app.router.add_get("/api/app/report", get_report)
     app.router.add_post("/api/app/payments", add_payment)
     app.router.add_delete("/api/app/payments/{id}", delete_payment)
+    app.router.add_get("/api/app/car", get_car)
+    app.router.add_post("/api/app/fuel", add_fuel)
+    app.router.add_post("/api/app/oil", add_oil)
+    app.router.add_post("/api/app/car/settings", save_settings)
+    app.router.add_delete("/api/app/{kind}/{id}", delete_car_log)
