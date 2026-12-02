@@ -4,79 +4,97 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Карта парковок</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <!-- Библиотеки лежат на нашем сервере: внешние CDN могут не открываться в WebView Телеграма. -->
+  <link rel="stylesheet" href="vendor/leaflet.css">
   <style>
     /* Цвета берутся из темы Телеграма (light/dark) через CSS-переменные --tg-theme-* */
     :root { color-scheme: light dark; }
     html, body { margin: 0; height: 100%; font: 15px/1.4 -apple-system, system-ui, sans-serif;
       background: var(--tg-theme-bg-color, #fff); color: var(--tg-theme-text-color, #111); }
-    #checks { padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--tg-theme-hint-color, #ccc); }
+    body { display: flex; flex-direction: column; }
+    #checks { flex: none; padding: 10px 14px; font-size: 13px; border-bottom: 1px solid var(--tg-theme-hint-color, #ccc); }
     #checks b { font-weight: 600; }
     .ok { color: #1a8f3c; } .no { color: #c0392b; }
-    #map { position: absolute; top: 0; bottom: 0; left: 0; right: 0; }
-    #wrap { position: relative; height: calc(100% - var(--checks-h, 96px)); }
+    #wrap { position: relative; flex: 1; min-height: 300px; }
+    #map { position: absolute; inset: 0; }
     #legend { position: absolute; z-index: 1000; bottom: 12px; left: 12px; right: 12px; padding: 8px 10px;
       border-radius: 10px; background: var(--tg-theme-secondary-bg-color, #f2f2f7); font-size: 13px; }
   </style>
 </head>
 <body>
-  <div id="checks">Проверка окружения…</div>
+  <div id="checks">Загрузка карты…</div>
   <div id="wrap">
     <div id="map"></div>
     <div id="legend">Красные линии — платные зоны neru.tj (07:00–22:00, 3 сомони/час). Синяя точка — вы.</div>
   </div>
+
+<script>
+  // Любая ошибка JavaScript видна прямо на странице — чтобы не гадать по пустому экрану.
+  window.addEventListener('error', e => {
+    if (!(e instanceof ErrorEvent)) return;  // не считать ошибкой незагрузившиеся картинки подложки
+    const el = document.getElementById('checks');
+    el.innerHTML += `<br><span class="no">✘ Ошибка: ${String(e.message || e.type).replace(/</g, '&lt;')}` +
+      (e.filename ? ` (${e.filename.split('/').pop()}:${e.lineno})` : '') + '</span>';
+  });
+</script>
+<script src="vendor/telegram-web-app.js"></script>
+<script src="vendor/leaflet.js"></script>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTelegram = !!(tg && tg.initData);
 const checks = [];
 const mark = (ok, text) => checks.push(`<span class="${ok ? 'ok' : 'no'}">${ok ? '✔' : '✘'}</span> ${text}`);
+const show = () => { document.getElementById('checks').innerHTML = checks.join('<br>'); };
 
 if (tg) { tg.ready(); tg.expand(); }
-mark(inTelegram, inTelegram ? `Открыто внутри Telegram (${tg.platform}, v${tg.version})` : 'Открыто вне Telegram (обычный браузер)');
+mark(inTelegram, inTelegram ? `Открыто в Telegram (${tg.platform}, v${tg.version})` : 'Открыто вне Telegram (обычный браузер)');
 if (inTelegram) {
   const u = tg.initDataUnsafe.user || {};
   mark(true, `Пользователь: <b>${(u.first_name || '').replace(/</g, '&lt;')}</b> · тема: ${tg.colorScheme}`);
 }
 const hasLeaflet = typeof L !== 'undefined';
-mark(true, 'HTML + CSS + JavaScript работают');
-mark(hasLeaflet, hasLeaflet ? 'Карта Leaflet загружена' : 'Leaflet не загрузился (нет доступа к CDN)');
-if (!hasLeaflet) { document.getElementById('checks').innerHTML = checks.join('<br>'); throw new Error('no leaflet'); }
-document.getElementById('checks').innerHTML = checks.join('<br>');
-document.documentElement.style.setProperty('--checks-h', document.getElementById('checks').offsetHeight + 'px');
+mark(hasLeaflet, hasLeaflet ? 'Карта загружена' : 'Библиотека карты не загрузилась');
+show();
 
-// Карта: центр Душанбе
-const map = L.map('map').setView([38.5630, 68.7966], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19, attribution: '© OpenStreetMap'
-}).addTo(map);
-
-fetch('../data/zones.geojson').then(r => r.json()).then(geo => {
-  L.geoJSON(geo, {
-    style: { color: '#d63031', weight: 6, fillOpacity: 0.25 },
-    onEachFeature: (f, layer) => { const p = f.properties; const esc = x => String(x ?? '').replace(/</g, '&lt;');
-      layer.bindPopup(`<b>Зона №${esc(p.number)}</b><br>${esc(p.address)}<br>${esc(p.district)}<br>Мест: ${esc(p.places)} · ${esc(p.price_per_hour)} с/час · 07:00–22:00`); }
+if (hasLeaflet) {
+  // Карта: центр Душанбе
+  const map = L.map('map').setView([38.5630, 68.7966], 13);
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, attribution: '© OpenStreetMap'
   }).addTo(map);
-}).catch(() => {});
+  let tileErrors = 0;
+  tiles.on('tileerror', () => { if (++tileErrors === 5) { mark(false, 'Подложка карты (OpenStreetMap) не грузится'); show(); } });
 
-// Геопозиция: в Mini App доступна через LocationManager (Bot API 8.0+), иначе — браузерная.
-function showMe(lat, lon) {
-  L.circleMarker([lat, lon], { radius: 8, color: '#0984e3', fillOpacity: 0.9 }).addTo(map);
-  map.setView([lat, lon], 16);
-}
-if (tg && tg.LocationManager && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
-  tg.LocationManager.init(() => {
-    if (tg.LocationManager.isLocationAvailable) {
-      tg.LocationManager.getLocation(loc => loc && showMe(loc.latitude, loc.longitude));
-    }
-  });
-} else if (navigator.geolocation) {
-  navigator.geolocation.getCurrentPosition(p => showMe(p.coords.latitude, p.coords.longitude), () => {});
+  fetch('../data/zones.geojson').then(r => r.json()).then(geo => {
+    L.geoJSON(geo, {
+      style: { color: '#d63031', weight: 6, fillOpacity: 0.25 },
+      onEachFeature: (f, layer) => { const p = f.properties; const esc = x => String(x ?? '').replace(/</g, '&lt;');
+        layer.bindPopup(`<b>Зона №${esc(p.number)}</b><br>${esc(p.address)}<br>${esc(p.district)}<br>Мест: ${esc(p.places)} · ${esc(p.price_per_hour)} с/час · 07:00–22:00`); }
+    }).addTo(map);
+    mark(true, `Зон на карте: ${geo.features.length}`); show();
+  }).catch(err => { mark(false, 'Зоны не загрузились: ' + err); show(); });
+
+  // Геопозиция: в Mini App через LocationManager (Bot API 8.0+), иначе — браузерная.
+  const showMe = (lat, lon) => {
+    L.circleMarker([lat, lon], { radius: 8, color: '#0984e3', fillOpacity: 0.9 }).addTo(map);
+    map.setView([lat, lon], 16);
+  };
+  if (tg && tg.LocationManager && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    tg.LocationManager.init(() => {
+      if (tg.LocationManager.isLocationAvailable) {
+        tg.LocationManager.getLocation(loc => loc && showMe(loc.latitude, loc.longitude));
+      }
+    });
+  } else if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => showMe(p.coords.latitude, p.coords.longitude), () => {});
+  }
+  // Окно Telegram могло поменять размер после expand() — пересчитать карту.
+  setTimeout(() => map.invalidateSize(), 300);
+  if (tg) tg.onEvent('viewportChanged', () => map.invalidateSize());
 }
 
-// Кнопка внизу Telegram: отправить тестовые данные обратно боту.
-// sendData работает, только если Mini App открыт кнопкой обычной (reply) клавиатуры.
+// Кнопка внизу Telegram: отправить тестовые данные боту.
+// sendData работает, только если Mini App открыт кнопкой клавиатуры («Карта зон»).
 if (inTelegram) {
   tg.MainButton.setText('Отправить боту тест').show().onClick(() => {
     tg.sendData(JSON.stringify({ test: 'ok', at: new Date().toISOString() }));
