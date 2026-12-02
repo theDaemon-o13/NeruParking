@@ -18,9 +18,9 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
+    BotCommand,
     KeyboardButton,
+    MenuButtonWebApp,
     Message,
     ReplyKeyboardMarkup,
     WebAppInfo,
@@ -73,13 +73,16 @@ def map_link(lat: float, lon: float) -> str:
     return f"https://maps.google.com/?q={lat},{lon}"
 
 
-def webapp_keyboard() -> ReplyKeyboardMarkup | None:
-    if not WEBAPP_URL:
-        return None
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text="🗺 Карта зон", web_app=WebAppInfo(url=WEBAPP_URL))]],
-        resize_keyboard=True,
-    )
+BTN_PARK, BTN_LEAVE, BTN_CABINET = "Припарковался", "Уехал", "Кабинет"
+
+
+def main_keyboard() -> ReplyKeyboardMarkup:
+    """Постоянная клавиатура: работает на любом телефоне, без автоматизаций."""
+    rows = [[KeyboardButton(text=BTN_PARK, request_location=True), KeyboardButton(text=BTN_LEAVE)]]
+    if WEBAPP_URL:
+        rows.append([KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL))])
+    return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True,
+                               input_field_placeholder="Оставили машину? Нажмите «Припарковался»")
 
 
 # ---------------------------------------------------------------- логика
@@ -93,7 +96,7 @@ def balance_line(chat_id: int, day, at: datetime) -> str:
     line = f"За {day:%d.%m}: начислено <b>{d['charged']}</b>, оплачено <b>{d['paid']:g}</b>"
     if d["due"]:
         return line + f", осталось оплатить <b>{d['due']:g} сомони</b> до {d['deadline']}"
-    return line + " — всё оплачено ✅" if d["charged"] else line
+    return line + " — всё оплачено" if d["charged"] else line
 
 
 async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: float, ts: datetime):
@@ -105,8 +108,9 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
     if zone is None:
         await bot.send_message(
             chat_id,
-            f"🅿️ Машина оставлена в {hm(ts)} — <b>вне платных зон</b>.\n"
+            f"Машина оставлена в {hm(ts)} <b>вне платных зон</b> — платить не нужно.\n"
             f"<a href='{map_link(lat, lon)}'>Место на карте</a>",
+            reply_markup=main_keyboard(),
         )
         return
 
@@ -118,30 +122,33 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
 
     paid_from = tariff.first_paid_moment(ts, rate)
     lines = [
-        f"🅿️ Платная зона: <b>{escape(zone.name)}</b>",
-        f"Начало: {hm(ts)}. Платно {rate.hours_text()}, {rate.price_per_hour} сомони за каждый начатый час.",
+        f"<b>Стоянка начата</b> в {hm(ts)}",
+        f"Зона: {escape(zone.name)}",
+        f"Платно {rate.hours_text()}, {rate.price_per_hour} сомони за каждый начатый час.",
     ]
     free_end = tariff.free_until(ts, unique, rate)
     if paid_from > ts:
         lines.append(
-            f"🌙 Сейчас бесплатно. Оплата начнётся в <b>{hm(paid_from)}</b> — "
+            f"Сейчас бесплатно. Оплата начнётся в <b>{hm(paid_from)}</b> — "
             f"без бесплатных минут (они действуют только при въезде в платные часы)."
         )
     elif free_end:
-        lines.append(f"Первые {tariff.FREE_MINUTES} мин бесплатны — до <b>{hm(free_end)}</b>.")
+        lines.append(f"Первые {tariff.FREE_MINUTES} минут бесплатно — до <b>{hm(free_end)}</b>.")
     else:
-        lines.append("⚠️ На этом месте вы сегодня уже стояли — бесплатных минут нет.")
-    lines.append("Неполный час оплачивается как полный.")
-    lines.append(f"Кошелька в Неру нет: сумму за день оплатите до {tariff.PAY_DEADLINE_HOUR}:00 (неоплата или оплата меньшей суммы — штраф).")
+        lines.append("На этом месте вы сегодня уже стояли — бесплатных минут нет.")
+    lines.append(f"Сумму за день оплатите в Неру до {tariff.PAY_DEADLINE_HOUR}:00. Когда поедете — нажмите «{BTN_LEAVE}».")
     lines.append(f"<a href='{map_link(lat, lon)}'>Место на карте</a>")
-    await bot.send_message(chat_id, "\n".join(lines))
+    await bot.send_message(chat_id, "\n".join(lines), reply_markup=main_keyboard())
 
 
 async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str = ""):
     s = store.open_session(chat_id)
     if not s:
         if not silent_prefix:
-            await bot.send_message(chat_id, "Открытой стоянки нет.")
+            await bot.send_message(
+                chat_id, f"Открытой стоянки нет. Нажмите «{BTN_PARK}», когда оставите машину.",
+                reply_markup=main_keyboard(),
+            )
         return
     start = datetime.fromisoformat(s["start_ts"])
     end = max(ts, start)
@@ -151,11 +158,12 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
     today = tariff.billing_day(ts)
     await bot.send_message(
         chat_id,
-        f"{silent_prefix}🚗 Стоянка завершена: {hm(start)}–{hm(end)} ({minutes} мин, из них платных {cost.paid_minutes})\n"
+        f"{silent_prefix}<b>Стоянка завершена</b>: {hm(start)}–{hm(end)} ({minutes} мин, из них платных {cost.paid_minutes})\n"
         f"Зона: {escape(s['zone_name'] or '')}\n"
         f"Стоимость: <b>{cost.total} сомони</b>\n"
         f"{balance_line(chat_id, today, ts)}\n"
-        "Оплатили в Неру — отметьте сумму в мини-приложении (кнопка «Карта» → «Отчёт»).",
+        f"Оплатили в Неру — отметьте сумму в «{BTN_CABINET}».",
+        reply_markup=main_keyboard(),
     )
 
 
@@ -180,14 +188,14 @@ async def reminder_loop(bot: Bot):
                     store.mark(s["id"], free_notified=1)
                     await bot.send_message(
                         s["chat_id"],
-                        f"⏰ Бесплатные минуты заканчиваются в {hm(free_end)}. "
+                        f"Бесплатные минуты заканчиваются в {hm(free_end)}. "
                         f"Дальше {rate.price_per_hour} сомони за каждый начатый час.",
                     )
                 cost = running_cost(s, t)
                 if cost > s["cost_notified"]:
                     store.mark(s["id"], cost_notified=cost)
                     await bot.send_message(
-                        s["chat_id"], f"💸 Начался новый платный час. Сейчас: <b>{cost} сомони</b>."
+                        s["chat_id"], f"Начался новый платный час. Сейчас: <b>{cost} сомони</b>."
                     )
 
             day = tariff.billing_day(t)
@@ -197,7 +205,7 @@ async def reminder_loop(bot: Bot):
                     if d["due"] and not store.daily_notice_sent(chat_id, day):
                         await bot.send_message(
                             chat_id,
-                            f"🧾 Платное время закончилось. За {day:%d.%m} начислено <b>{d['charged']}</b>, "
+                            f"Платное время закончилось. За {day:%d.%m} начислено <b>{d['charged']}</b>, "
                             f"оплачено <b>{d['paid']:g}</b> — осталось оплатить <b>{d['due']:g} сомони</b> "
                             f"до {d['deadline']}.",
                         )
@@ -212,15 +220,17 @@ async def reminder_loop(bot: Bot):
 async def cmd_start(m: Message):
     token = store.token_for(m.chat.id)
     await m.answer(
-        "Привет! Я считаю платные парковки Душанбе.\n\n"
-        "<b>Ваш персональный токен для Shortcut:</b>\n"
-        f"<code>{token}</code>\n\n"
-        f"Адрес API: <code>{PUBLIC_URL}/api/event</code>\n"
-        "Инструкция по настройке — в репозитории, файл shortcut/SETUP.md.\n\n"
-        "Команды: /today — итог за день, /stop — завершить стоянку, "
-        "/test — проверка HTML-форматирования. Можно просто отправить геопозицию — "
-        "это начнёт стоянку вручную.",
-        reply_markup=webapp_keyboard(),
+        "Я считаю платные парковки Душанбе по зонам neru.tj.\n\n"
+        f"<b>{BTN_PARK}</b> — отправит геопозицию: я проверю зону и запущу счётчик.\n"
+        f"<b>{BTN_LEAVE}</b> — остановлю счётчик и посчитаю сумму.\n"
+        f"<b>{BTN_CABINET}</b> — оплаты, отчёт за неделю и карта зон.\n\n"
+        "Платно 07:00–22:00, 3 сомони за каждый начатый час, первые 10 минут бесплатно. "
+        "Кошелька в Неру нет — сумму за день оплатите до 23:00.\n\n"
+        "На компьютере кнопка геопозиции не работает — отправьте её через скрепку.\n\n"
+        "<b>Необязательно: автоматически с iPhone</b>\n"
+        f"Токен для «Команд»: <code>{token}</code>\n"
+        f"Адрес: <code>{PUBLIC_URL}/api/event</code>",
+        reply_markup=main_keyboard(),
     )
 
 
@@ -232,12 +242,13 @@ async def cmd_today(m: Message):
         st = datetime.fromisoformat(s["start_ts"])
         en = datetime.fromisoformat(s["end_ts"]) if s["end_ts"] else None
         cost = s["cost"] if en else f"~{running_cost(s, now())} (идёт)"
-        lines.append(f"• {hm(st)}–{hm(en) if en else '…'} {escape(s['zone_name'] or '')}: {cost}")
+        lines.append(f"{hm(st)}–{hm(en) if en else '…'} {escape(s['zone_name'] or '')}: {cost}")
     await m.answer(
         f"Стоянки за {day:%d.%m}\n"
         + ("\n".join(lines) or "Стоянок нет")
         + f"\n\n{balance_line(m.chat.id, day, now())}\n"
-        "Отчёт за неделю и отметка оплат — в мини-приложении (кнопка «Карта» → «Отчёт»)."
+        f"Отчёт за неделю и отметка оплат — в «{BTN_CABINET}».",
+        reply_markup=main_keyboard(),
     )
 
 
@@ -246,35 +257,22 @@ async def cmd_stop(m: Message, bot: Bot):
     await handle_leave(bot, m.chat.id, now())
 
 
-@dp.message(Command("test"))
-async def cmd_test(m: Message):
-    """Этап 1: что умеет Телеграм в сообщениях и через Mini App."""
-    kb = None
-    if WEBAPP_URL:
-        kb = InlineKeyboardMarkup(
-            inline_keyboard=[[InlineKeyboardButton(text="Открыть HTML Mini App", web_app=WebAppInfo(url=WEBAPP_URL))]]
-        )
-    await m.answer(
-        "<b>жирный</b> <i>курсив</i> <u>подчёркнутый</u> <s>зачёркнутый</s> "
-        "<tg-spoiler>спойлер</tg-spoiler> <code>код</code>\n"
-        "<blockquote>цитата</blockquote>"
-        "<pre><code class='language-python'>print('pre')</code></pre>\n"
-        "<a href='https://neru.tj'>ссылка</a>\n\n"
-        "Это всё HTML, который Телеграм поддерживает в сообщениях. "
-        "Таблиц, картинок, CSS и JS в сообщениях нет — для этого Mini App (кнопка ниже).",
-        reply_markup=kb,
-    )
+@dp.message(F.text == BTN_LEAVE)
+async def on_leave_button(m: Message, bot: Bot):
+    await handle_leave(bot, m.chat.id, now())
+
+
+@dp.message(F.text == BTN_PARK)
+async def on_park_text(m: Message):
+    # Бывает в Telegram Desktop: кнопка геопозиции там не работает и приходит просто текст.
+    await m.answer("Не вижу геопозицию. На компьютере отправьте её через скрепку → «Геопозиция», "
+                   "на телефоне — кнопкой «Припарковался».", reply_markup=main_keyboard())
 
 
 @dp.message(F.location)
 async def on_location(m: Message, bot: Bot):
     loc = m.location
     await handle_park(bot, m.chat.id, loc.latitude, loc.longitude, loc.horizontal_accuracy or 0, now())
-
-
-@dp.message(F.web_app_data)
-async def on_webapp_data(m: Message):
-    await m.answer(f"Mini App прислал данные: <code>{escape(m.web_app_data.data)}</code>")
 
 
 # ---------------------------------------------------------------- HTTP API для Shortcut
@@ -341,6 +339,22 @@ def make_web_app(bot: Bot) -> web.Application:
     return app
 
 
+async def setup_bot_ui(bot: Bot) -> None:
+    """Кнопка меню «Кабинет» и список команд — бот ставит их сам, без BotFather."""
+    try:
+        await bot.set_my_commands([
+            BotCommand(command="start", description="Кнопки и как пользоваться"),
+            BotCommand(command="today", description="Итог за день"),
+            BotCommand(command="stop", description="Завершить стоянку"),
+        ])
+        if WEBAPP_URL:
+            await bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL))
+            )
+    except Exception:
+        log.exception("не удалось обновить меню бота")
+
+
 async def main():
     logging.basicConfig(level=logging.INFO)
     bot = Bot(BOT_TOKEN, session=make_session(), default=DefaultBotProperties(parse_mode="HTML"))
@@ -348,6 +362,7 @@ async def main():
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
+    await setup_bot_ui(bot)
     asyncio.create_task(reminder_loop(bot))
     await dp.start_polling(bot)
 
