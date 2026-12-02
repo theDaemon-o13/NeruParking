@@ -27,9 +27,9 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import tariff
+from . import accounting, tariff, webapi
 from .storage import Storage
-from .zones import find_zone, find_zone_by_id, load_zones
+from .zones import find_zone, load_zones
 
 def _load_dotenv() -> None:
     """Читает .env из корня проекта (файл в .gitignore). Переменные окружения важнее."""
@@ -85,8 +85,15 @@ def webapp_keyboard() -> ReplyKeyboardMarkup | None:
 # ---------------------------------------------------------------- логика
 
 def zone_rate(s) -> tariff.Rate:
-    z = find_zone_by_id(s["zone_id"] or "", zones)
-    return z.rate if z else tariff.DEFAULT_RATE
+    return accounting.zone_rate(s["zone_id"], zones)
+
+
+def balance_line(chat_id: int, day, at: datetime) -> str:
+    d = accounting.day_summary(store, zones, chat_id, day, at)
+    line = f"За {day:%d.%m}: начислено <b>{d['charged']}</b>, оплачено <b>{d['paid']:g}</b>"
+    if d["due"]:
+        return line + f", осталось оплатить <b>{d['due']:g} сомони</b> до {d['deadline']}"
+    return line + " — всё оплачено ✅" if d["charged"] else line
 
 
 async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: float, ts: datetime):
@@ -147,14 +154,13 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
         f"{silent_prefix}🚗 Стоянка завершена: {hm(start)}–{hm(end)} ({minutes} мин, из них платных {cost.paid_minutes})\n"
         f"Зона: {escape(s['zone_name'] or '')}\n"
         f"Стоимость: <b>{cost.total} сомони</b>\n"
-        f"Итого за {today:%d.%m}: <b>{store.day_total(chat_id, today)} сомони</b> "
-        f"(оплатить до {tariff.PAY_DEADLINE_HOUR}:00)",
+        f"{balance_line(chat_id, today, ts)}\n"
+        "Оплатили в Неру — отметьте сумму в мини-приложении (кнопка «Карта» → «Отчёт»).",
     )
 
 
 def running(s, at: datetime) -> tariff.SessionCost:
-    start = datetime.fromisoformat(s["start_ts"])
-    return tariff.session_cost(start, max(at, start), bool(s["is_unique"]), zone_rate(s))
+    return accounting.session_cost_at(s, zones, at)
 
 
 def running_cost(s, at: datetime) -> int:
@@ -187,15 +193,13 @@ async def reminder_loop(bot: Bot):
             day = tariff.billing_day(t)
             if t >= tariff.pay_deadline(day) - REMIND_BEFORE_DEADLINE:
                 for chat_id in store.users():
-                    total = store.day_total(chat_id, day)
-                    open_s = store.open_session(chat_id)
-                    if open_s:
-                        total += running(open_s, t).per_day.get(day, 0)
-                    if total and not store.daily_notice_sent(chat_id, day):
+                    d = accounting.day_summary(store, zones, chat_id, day, t)
+                    if d["due"] and not store.daily_notice_sent(chat_id, day):
                         await bot.send_message(
                             chat_id,
-                            f"🧾 Платное время закончилось. За {day:%d.%m} набежало <b>{total} сомони</b>. "
-                            f"Оплатите до {tariff.PAY_DEADLINE_HOUR}:00.",
+                            f"🧾 Платное время закончилось. За {day:%d.%m} начислено <b>{d['charged']}</b>, "
+                            f"оплачено <b>{d['paid']:g}</b> — осталось оплатить <b>{d['due']:g} сомони</b> "
+                            f"до {d['deadline']}.",
                         )
         except Exception:
             log.exception("reminder loop")
@@ -213,7 +217,7 @@ async def cmd_start(m: Message):
         f"<code>{token}</code>\n\n"
         f"Адрес API: <code>{PUBLIC_URL}/api/event</code>\n"
         "Инструкция по настройке — в репозитории, файл shortcut/SETUP.md.\n\n"
-        "Команды: /today — итог за сутки, /stop — завершить стоянку, "
+        "Команды: /today — итог за день, /stop — завершить стоянку, "
         "/test — проверка HTML-форматирования. Можно просто отправить геопозицию — "
         "это начнёт стоянку вручную.",
         reply_markup=webapp_keyboard(),
@@ -229,11 +233,11 @@ async def cmd_today(m: Message):
         en = datetime.fromisoformat(s["end_ts"]) if s["end_ts"] else None
         cost = s["cost"] if en else f"~{running_cost(s, now())} (идёт)"
         lines.append(f"• {hm(st)}–{hm(en) if en else '…'} {escape(s['zone_name'] or '')}: {cost}")
-    total = store.day_total(m.chat.id, day)
     await m.answer(
-        f"Стоянки за {day:%d.%m} (оплатить до {tariff.PAY_DEADLINE_HOUR}:00)\n"
+        f"Стоянки за {day:%d.%m}\n"
         + ("\n".join(lines) or "Стоянок нет")
-        + f"\n\nЗавершённые: <b>{total} сомони</b>"
+        + f"\n\n{balance_line(m.chat.id, day, now())}\n"
+        "Отчёт за неделю и отметка оплат — в мини-приложении (кнопка «Карта» → «Отчёт»)."
     )
 
 
@@ -318,6 +322,7 @@ def make_web_app(bot: Bot) -> web.Application:
     app = web.Application()
     app["bot"] = bot
     app.router.add_post("/api/event", api_event)
+    webapi.setup(app, store=store, zones=zones, bot_token=BOT_TOKEN, now=now)
 
     async def health(_):
         return web.json_response({"ok": True})
