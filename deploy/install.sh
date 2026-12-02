@@ -58,8 +58,12 @@ cp deploy/neruparking.service /etc/systemd/system/$SERVICE.service
 systemctl daemon-reload
 systemctl enable -q $SERVICE
 systemctl restart $SERVICE
-sleep 5
-if journalctl -u $SERVICE -n 20 --no-pager | grep -q "Run polling"; then
+ok=""
+for _ in $(seq 1 15); do
+  if journalctl -u $SERVICE -n 30 --no-pager | grep -q "Run polling"; then ok=1; break; fi
+  sleep 2
+done
+if [ -n "$ok" ]; then
   echo "  бот запущен и подключился к Телеграму"
 else
   echo "  ⚠ бот не подтвердил подключение, последние строки журнала:"
@@ -75,7 +79,11 @@ if command -v nginx >/dev/null && systemctl is-active -q nginx; then
   и получите сертификат: certbot --nginx -d $DOMAIN
 EOF
 elif ! command -v caddy >/dev/null && { ! port_free 80 || ! port_free 443; }; then
-  echo "  Порты 80/443 заняты не Caddy и не nginx — настройте HTTPS для $DOMAIN -> 127.0.0.1:$PORT вручную."
+  echo "  Порты 80/443 заняты не Caddy и не nginx — настройте HTTPS для $DOMAIN -> порт $PORT вручную."
+  if command -v docker >/dev/null; then
+    echo "  Контейнеры Docker с портами 80/443 (скорее всего, это их обратный прокси):"
+    docker ps --format '    {{.Names}}  {{.Image}}  {{.Ports}}' | grep -E ':(80|443)->' || true
+  fi
 else
   command -v caddy >/dev/null || apt-get install -y -qq caddy >/dev/null
   if ! grep -q "$DOMAIN" /etc/caddy/Caddyfile 2>/dev/null; then
