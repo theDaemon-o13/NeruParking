@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.filters import Command, CommandStart
 from aiogram.types import (
     InlineKeyboardButton,
@@ -300,9 +301,19 @@ async def api_event(request: web.Request):
     return web.json_response({"ok": True})
 
 
+def make_session() -> AiohttpSession:
+    """Учитывает HTTPS_PROXY и SSL_CERT_FILE, если сервер работает за прокси."""
+    import ssl
+
+    session = AiohttpSession(proxy=os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy") or None)
+    if os.environ.get("SSL_CERT_FILE"):
+        session._connector_init["ssl"] = ssl.create_default_context(cafile=os.environ["SSL_CERT_FILE"])
+    return session
+
+
 async def main():
     logging.basicConfig(level=logging.INFO)
-    bot = Bot(BOT_TOKEN, default=DefaultBotProperties(parse_mode="HTML"))
+    bot = Bot(BOT_TOKEN, session=make_session(), default=DefaultBotProperties(parse_mode="HTML"))
     app = web.Application()
     app["bot"] = bot
     app.router.add_post("/api/event", api_event)
