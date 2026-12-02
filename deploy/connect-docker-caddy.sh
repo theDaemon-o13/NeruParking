@@ -45,7 +45,7 @@ docker exec "$CONTAINER" caddy reload --config /etc/caddy/Caddyfile
 echo "Caddy перезагружен (без остановки контейнера). Жду сертификат..."
 
 # Если включён ufw — пустить контейнеры к порту бота.
-if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
+if command -v ufw >/dev/null && grep -q "Status: active" <<<"$(ufw status)"; then
   ufw allow from 172.16.0.0/12 to any port "$PORT" proto tcp >/dev/null && echo "ufw: разрешён доступ контейнеров к порту $PORT"
 fi
 
