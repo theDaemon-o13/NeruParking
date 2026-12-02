@@ -23,8 +23,13 @@ apt-get install -y -qq git python3-venv curl >/dev/null
 echo "== Пользователь и код =="
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
 git config --global --get-all safe.directory | grep -qx "$APP_DIR" || git config --global --add safe.directory "$APP_DIR"
-if [ -f /root/.ssh/neruparking_deploy ]; then
+if [ -f /root/.ssh/neruparking_deploy ] && [ -z "${NERU_PULLED:-}" ]; then
+  before=$(sha256sum "$APP_DIR/deploy/install.sh")
   GIT_SSH_COMMAND="ssh -i /root/.ssh/neruparking_deploy" git -C "$APP_DIR" pull --ff-only || echo "  git pull не удался — продолжаю с текущим кодом"
+  if [ "$before" != "$(sha256sum "$APP_DIR/deploy/install.sh")" ]; then
+    echo "  скрипт установки обновился — перезапускаю его"
+    NERU_PULLED=1 exec bash "$APP_DIR/deploy/install.sh" "$@"
+  fi
 fi
 python3 -m venv .venv
 .venv/bin/pip install -q --upgrade pip
@@ -78,6 +83,9 @@ if command -v nginx >/dev/null && systemctl is-active -q nginx; then
              location / { proxy_pass http://127.0.0.1:$PORT; proxy_set_header Host \$host; } }
   и получите сертификат: certbot --nginx -d $DOMAIN
 EOF
+elif command -v docker >/dev/null && docker ps --format '{{.Image}} {{.Ports}}' | grep -qE 'caddy.*:443->'; then
+  echo "  Порты 80/443 держит Caddy в Docker — подключаю сайт к нему"
+  bash "$APP_DIR/deploy/connect-docker-caddy.sh" || echo "  ⚠ не удалось подключить к Caddy в Docker, см. сообщения выше"
 elif ! command -v caddy >/dev/null && { ! port_free 80 || ! port_free 443; }; then
   echo "  Порты 80/443 заняты не Caddy и не nginx — настройте HTTPS для $DOMAIN -> порт $PORT вручную."
   if command -v docker >/dev/null; then
