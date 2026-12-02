@@ -12,13 +12,16 @@ SERVICE=neruparking
 [ "$(id -u)" -eq 0 ] || { echo "Запустите под root"; exit 1; }
 cd "$APP_DIR"
 
-echo "== Что уже работает на сервере (для справки) =="
-systemctl list-units --type=service --state=running --no-legend | awk '{print "  " $1}' | grep -v -E "systemd|dbus|ssh|cron|getty|user@|rsyslog|polkit|udisks|networkd|resolved|timesyncd|unattended|multipathd|snapd|ModemManager" || true
-echo "  занятые порты: $(ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
+# NERU_AUTO=1 — запуск из автообновления: без справки и apt, только код и перезапуск.
+if [ -z "${NERU_AUTO:-}" ]; then
+  echo "== Что уже работает на сервере (для справки) =="
+  systemctl list-units --type=service --state=running --no-legend | awk '{print "  " $1}' | grep -v -E "systemd|dbus|ssh|cron|getty|user@|rsyslog|polkit|udisks|networkd|resolved|timesyncd|unattended|multipathd|snapd|ModemManager" || true
+  echo "  занятые порты: $(ss -ltnH | awk '{print $4}' | sed 's/.*://' | sort -un | tr '\n' ' ')"
 
-echo "== Пакеты =="
-apt-get update -qq
-apt-get install -y -qq git python3-venv curl >/dev/null
+  echo "== Пакеты =="
+  apt-get update -qq
+  apt-get install -y -qq git python3-venv curl >/dev/null
+fi
 
 echo "== Пользователь и код =="
 id "$APP_USER" >/dev/null 2>&1 || useradd --system --home "$APP_DIR" --shell /usr/sbin/nologin "$APP_USER"
@@ -73,6 +76,17 @@ if [ -n "$ok" ]; then
 else
   echo "  ⚠ бот не подтвердил подключение, последние строки журнала:"
   journalctl -u $SERVICE -n 15 --no-pager
+fi
+
+echo "== Автообновление с GitHub =="
+cp deploy/neruparking-update.service deploy/neruparking-update.timer /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable -q --now neruparking-update.timer
+echo "  таймер включён: каждые 2 минуты сервер проверяет main и ставит новую версию"
+
+if [ -n "${NERU_AUTO:-}" ]; then
+  echo "== Обновление установлено: $(git -C "$APP_DIR" log -1 --format='%h %s') =="
+  exit 0
 fi
 
 echo "== HTTPS =="
