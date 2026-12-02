@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     is_unique     INTEGER NOT NULL,
     day           TEXT NOT NULL,          -- расчётные сутки начала стоянки
     cost          INTEGER,                -- итог после завершения
-    hours_notified INTEGER NOT NULL DEFAULT 0,
+    cost_notified  INTEGER NOT NULL DEFAULT 0,
     free_notified INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS charges (      -- раскладка стоимости по суткам

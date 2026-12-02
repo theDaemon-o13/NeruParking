@@ -1,14 +1,19 @@
-"""Зоны платной парковки из GeoJSON и проверка «точка в зоне»."""
+"""Зоны платной парковки из GeoJSON и проверка «точка в зоне».
+
+data/zones.geojson создаётся скриптом scripts/update_zones.py из данных neru.tj.
+У neru.tj каждая зона — отрезок улицы из двух точек (LineString).
+"""
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, field
 from pathlib import Path
 
-from .tariff import Spot, distance_m
+from .tariff import DEFAULT_RATE, Rate, Spot, distance_m
 
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "data" / "zones.geojson"
-# Улицы на карте — это линии; машина стоит у обочины, плюс погрешность GPS.
+# Машина стоит у обочины, плюс погрешность GPS.
 LINE_BUFFER_M = 25
 
 
@@ -18,6 +23,9 @@ class Zone:
     name: str
     kind: str  # "polygon" | "line"
     coords: list  # [[lon, lat], ...] (для полигона — внешнее кольцо)
+    number: str = ""
+    district: str = ""
+    rate: Rate = field(default_factory=lambda: DEFAULT_RATE)
 
 
 def load_zones(path: Path = DEFAULT_PATH) -> list[Zone]:
@@ -25,11 +33,17 @@ def load_zones(path: Path = DEFAULT_PATH) -> list[Zone]:
     zones = []
     for f in data["features"]:
         g, p = f["geometry"], f.get("properties", {})
+        rate = Rate(
+            int(p.get("price_per_hour", DEFAULT_RATE.price_per_hour)),
+            int(p.get("opens_min", DEFAULT_RATE.opens_min)),
+            int(p.get("closes_min", DEFAULT_RATE.closes_min)),
+        )
+        common = dict(number=str(p.get("number", "")), district=p.get("district", ""), rate=rate)
         zid, name = str(p.get("id", "")), p.get("name", "")
         if g["type"] == "Polygon":
-            zones.append(Zone(zid, name, "polygon", g["coordinates"][0]))
+            zones.append(Zone(zid, name, "polygon", g["coordinates"][0], **common))
         elif g["type"] == "LineString":
-            zones.append(Zone(zid, name, "line", g["coordinates"]))
+            zones.append(Zone(zid, name, "line", g["coordinates"], **common))
     return zones
 
 
@@ -47,8 +61,6 @@ def _in_polygon(lon: float, lat: float, ring: list) -> bool:
 
 def _dist_to_segment_m(p: Spot, a: Spot, b: Spot) -> float:
     # Локальная плоская проекция — достаточно на масштабе улицы.
-    import math
-
     k = math.cos(math.radians(p.lat))
     ax, ay = a.lon * k, a.lat
     bx, by = b.lon * k, b.lat
@@ -59,13 +71,25 @@ def _dist_to_segment_m(p: Spot, a: Spot, b: Spot) -> float:
     return distance_m(p, proj)
 
 
+def zone_distance_m(spot: Spot, z: Zone) -> float:
+    if z.kind == "polygon":
+        return 0.0 if _in_polygon(spot.lon, spot.lat, z.coords) else math.inf
+    return min(
+        _dist_to_segment_m(spot, Spot(lat1, lon1), Spot(lat2, lon2))
+        for (lon1, lat1), (lon2, lat2) in zip(z.coords, z.coords[1:])
+    )
+
+
 def find_zone(spot: Spot, zones: list[Zone], accuracy_m: float = 0) -> Zone | None:
+    """Ближайшая зона в пределах буфера (зоны на соседних улицах могут пересекаться)."""
+    limit = LINE_BUFFER_M + min(accuracy_m, 50)
+    best, best_d = None, math.inf
     for z in zones:
-        if z.kind == "polygon" and _in_polygon(spot.lon, spot.lat, z.coords):
-            return z
-        if z.kind == "line":
-            limit = LINE_BUFFER_M + min(accuracy_m, 50)
-            for (lon1, lat1), (lon2, lat2) in zip(z.coords, z.coords[1:]):
-                if _dist_to_segment_m(spot, Spot(lat1, lon1), Spot(lat2, lon2)) <= limit:
-                    return z
-    return None
+        d = zone_distance_m(spot, z)
+        if d <= limit and d < best_d:
+            best, best_d = z, d
+    return best
+
+
+def find_zone_by_id(zone_id: str, zones: list[Zone]) -> Zone | None:
+    return next((z for z in zones if z.id == zone_id), None)

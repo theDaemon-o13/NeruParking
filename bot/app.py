@@ -27,10 +27,10 @@ from aiohttp import web
 
 from . import tariff
 from .storage import Storage
-from .zones import find_zone, load_zones
+from .zones import find_zone, find_zone_by_id, load_zones
 
 TZ = ZoneInfo("Asia/Dushanbe")
-REMIND_BEFORE_CLOSE = timedelta(hours=1)  # итог за сутки — в 22:00
+REMIND_BEFORE_DEADLINE = timedelta(hours=1)  # итог за день — в 22:00, когда платное время кончилось
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 WEBAPP_URL = os.environ.get("WEBAPP_URL", "")  # https://<user>.github.io/<repo>/webapp/
@@ -66,6 +66,11 @@ def webapp_keyboard() -> ReplyKeyboardMarkup | None:
 
 # ---------------------------------------------------------------- логика
 
+def zone_rate(s) -> tariff.Rate:
+    z = find_zone_by_id(s["zone_id"] or "", zones)
+    return z.rate if z else tariff.DEFAULT_RATE
+
+
 async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: float, ts: datetime):
     if store.open_session(chat_id):
         await handle_leave(bot, chat_id, ts, silent_prefix="Предыдущая стоянка закрыта автоматически.\n")
@@ -80,25 +85,26 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
         )
         return
 
+    rate = zone.rate
     day = tariff.billing_day(ts)
     earlier = [tariff.Spot(r["lat"], r["lon"]) for r in store.spots_on_day(chat_id, day)]
     unique = tariff.is_unique_spot(spot, earlier)
     store.start_session(chat_id, ts, lat, lon, zone.id, zone.name, unique, day)
 
-    free = tariff.free_until(ts, unique)
-    free_line = (
-        f"Бесплатно до <b>{hm(free)}</b> ({tariff.FREE_MINUTES} мин).\n"
-        if free
-        else "⚠️ На этом месте вы уже стояли сегодня — бесплатных минут нет.\n"
-    )
-    await bot.send_message(
-        chat_id,
-        f"🅿️ Платная зона: <b>{escape(zone.name)}</b>\n"
-        f"Начало: {hm(ts)}\n{free_line}"
-        f"Дальше {tariff.PRICE_PER_HOUR} сомони за каждый начатый час.\n"
-        f"Сутки закрываются в {tariff.DAY_CLOSE_HOUR}:00 — до этого времени нужно оплатить.\n"
-        f"<a href='{map_link(lat, lon)}'>Место на карте</a>",
-    )
+    paid_from = tariff.first_paid_moment(ts, rate)
+    lines = [
+        f"🅿️ Платная зона: <b>{escape(zone.name)}</b>",
+        f"Начало: {hm(ts)}. Платно {rate.hours_text()}, {rate.price_per_hour} сомони за каждый начатый час.",
+    ]
+    if paid_from > ts:
+        lines.append(f"🌙 Сейчас бесплатно, платное время начнётся в {hm(paid_from)}.")
+    if unique:
+        lines.append(f"Первые {tariff.FREE_MINUTES} мин платного времени бесплатны — до <b>{hm(tariff.free_until(ts, True, rate))}</b>.")
+    else:
+        lines.append("⚠️ На этом месте вы сегодня уже стояли — бесплатных минут нет.")
+    lines.append(f"Кошелька в Неру нет: сумму за день оплатите до {tariff.PAY_DEADLINE_HOUR}:00.")
+    lines.append(f"<a href='{map_link(lat, lon)}'>Место на карте</a>")
+    await bot.send_message(chat_id, "\n".join(lines))
 
 
 async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str = ""):
@@ -109,62 +115,64 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
         return
     start = datetime.fromisoformat(s["start_ts"])
     end = max(ts, start)
-    cost = tariff.session_cost(start, end, bool(s["is_unique"]))
+    cost = tariff.session_cost(start, end, bool(s["is_unique"]), zone_rate(s))
     store.close_session(s["id"], chat_id, end, cost.total, cost.per_day)
     minutes = int((end - start).total_seconds() // 60)
     today = tariff.billing_day(ts)
     await bot.send_message(
         chat_id,
-        f"{silent_prefix}🚗 Стоянка завершена: {hm(start)}–{hm(end)} ({minutes} мин)\n"
+        f"{silent_prefix}🚗 Стоянка завершена: {hm(start)}–{hm(end)} ({minutes} мин, из них платных {cost.paid_minutes})\n"
         f"Зона: {escape(s['zone_name'] or '')}\n"
         f"Стоимость: <b>{cost.total} сомони</b>\n"
-        f"Итого за сутки: <b>{store.day_total(chat_id, today)} сомони</b> "
-        f"(оплатить до {tariff.DAY_CLOSE_HOUR}:00)",
+        f"Итого за {today:%d.%m}: <b>{store.day_total(chat_id, today)} сомони</b> "
+        f"(оплатить до {tariff.PAY_DEADLINE_HOUR}:00)",
     )
 
 
-def running_cost(s, at: datetime) -> int:
+def running(s, at: datetime) -> tariff.SessionCost:
     start = datetime.fromisoformat(s["start_ts"])
-    return tariff.session_cost(start, at, bool(s["is_unique"])).total
+    return tariff.session_cost(start, max(at, start), bool(s["is_unique"]), zone_rate(s))
+
+
+def running_cost(s, at: datetime) -> int:
+    return running(s, at).total
 
 
 async def reminder_loop(bot: Bot):
-    """Раз в минуту: конец бесплатных минут, начало каждого нового часа, итог дня в 22:00."""
+    """Раз в минуту: конец бесплатных минут, каждый новый начатый час, итог дня в 22:00."""
     while True:
         try:
             t = now()
             for s in store.all_open_sessions():
                 start = datetime.fromisoformat(s["start_ts"])
-                free_min = tariff.FREE_MINUTES if s["is_unique"] else 0
-                paid_from = start + timedelta(minutes=free_min)
-                if s["is_unique"] and not s["free_notified"] and t >= paid_from - timedelta(minutes=2):
+                rate = zone_rate(s)
+                free_end = tariff.free_until(start, bool(s["is_unique"]), rate)
+                if free_end and not s["free_notified"] and t >= free_end - timedelta(minutes=2):
                     store.mark(s["id"], free_notified=1)
                     await bot.send_message(
                         s["chat_id"],
-                        f"⏰ Бесплатные минуты заканчиваются в {hm(paid_from)}. "
-                        f"Дальше {tariff.PRICE_PER_HOUR} сомони/час.",
+                        f"⏰ Бесплатные минуты заканчиваются в {hm(free_end)}. "
+                        f"Дальше {rate.price_per_hour} сомони за каждый начатый час.",
                     )
-                if t >= paid_from:
-                    hours = int((t - paid_from).total_seconds() // 3600) + 1
-                    if hours > s["hours_notified"]:
-                        store.mark(s["id"], hours_notified=hours)
-                        await bot.send_message(
-                            s["chat_id"],
-                            f"💸 Идёт {hours}-й платный час. Сейчас: <b>{running_cost(s, t)} сомони</b>.",
-                        )
+                cost = running_cost(s, t)
+                if cost > s["cost_notified"]:
+                    store.mark(s["id"], cost_notified=cost)
+                    await bot.send_message(
+                        s["chat_id"], f"💸 Начался новый платный час. Сейчас: <b>{cost} сомони</b>."
+                    )
 
             day = tariff.billing_day(t)
-            if t >= tariff.day_deadline(day) - REMIND_BEFORE_CLOSE:
+            if t >= tariff.pay_deadline(day) - REMIND_BEFORE_DEADLINE:
                 for chat_id in store.users():
                     total = store.day_total(chat_id, day)
                     open_s = store.open_session(chat_id)
                     if open_s:
-                        total += running_cost(open_s, t)
+                        total += running(open_s, t).per_day.get(day, 0)
                     if total and not store.daily_notice_sent(chat_id, day):
                         await bot.send_message(
                             chat_id,
-                            f"🧾 За сутки набежало <b>{total} сомони</b>. "
-                            f"Оплатите до {tariff.DAY_CLOSE_HOUR}:00.",
+                            f"🧾 Платное время закончилось. За {day:%d.%m} набежало <b>{total} сомони</b>. "
+                            f"Оплатите до {tariff.PAY_DEADLINE_HOUR}:00.",
                         )
         except Exception:
             log.exception("reminder loop")
@@ -200,7 +208,7 @@ async def cmd_today(m: Message):
         lines.append(f"• {hm(st)}–{hm(en) if en else '…'} {escape(s['zone_name'] or '')}: {cost}")
     total = store.day_total(m.chat.id, day)
     await m.answer(
-        f"Сутки до {tariff.DAY_CLOSE_HOUR}:00 {day:%d.%m}\n"
+        f"Стоянки за {day:%d.%m} (оплатить до {tariff.PAY_DEADLINE_HOUR}:00)\n"
         + ("\n".join(lines) or "Стоянок нет")
         + f"\n\nЗавершённые: <b>{total} сомони</b>"
     )

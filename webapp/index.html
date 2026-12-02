@@ -25,7 +25,7 @@
   <div id="checks">Проверка окружения…</div>
   <div id="wrap">
     <div id="map"></div>
-    <div id="legend">Красные линии и области — платные зоны (демо-данные). Синяя точка — вы.</div>
+    <div id="legend">Красные линии — платные зоны neru.tj (07:00–22:00, 3 сомони/час). Синяя точка — вы.</div>
   </div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -47,7 +47,7 @@ document.getElementById('checks').innerHTML = checks.join('<br>');
 document.documentElement.style.setProperty('--checks-h', document.getElementById('checks').offsetHeight + 'px');
 
 // Карта: центр Душанбе
-const map = L.map('map').setView([38.5735, 68.7800], 14);
+const map = L.map('map').setView([38.5630, 68.7966], 13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19, attribution: '© OpenStreetMap'
 }).addTo(map);
@@ -55,7 +55,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 fetch('../data/zones.geojson').then(r => r.json()).then(geo => {
   L.geoJSON(geo, {
     style: { color: '#d63031', weight: 6, fillOpacity: 0.25 },
-    onEachFeature: (f, layer) => layer.bindPopup(f.properties.name)
+    onEachFeature: (f, layer) => { const p = f.properties; const esc = x => String(x ?? '').replace(/</g, '&lt;');
+      layer.bindPopup(`<b>Зона №${esc(p.number)}</b><br>${esc(p.address)}<br>${esc(p.district)}<br>Мест: ${esc(p.places)} · ${esc(p.price_per_hour)} с/час · 07:00–22:00`); }
   }).addTo(map);
 }).catch(() => {});
 

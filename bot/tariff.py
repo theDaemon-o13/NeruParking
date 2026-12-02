@@ -1,23 +1,25 @@
 """Подсчёт стоимости парковки.
 
 Правила (см. README, раздел «Правила тарифа»):
-- первые FREE_MINUTES минут бесплатны, но только на «уникальном» месте:
-  если за текущие расчётные сутки машина уже стояла в радиусе
+- платно только в часы работы зоны (по данным neru.tj у всех зон 07:00–22:00),
+  ночью бесплатно;
+- первые FREE_MINUTES минут платного времени бесплатны, но только на
+  «уникальном» месте: если в этот день машина уже стояла в радиусе
   SAME_SPOT_METERS от этой точки, бесплатных минут нет;
-- дальше PRICE_PER_HOUR сомони за каждый начатый час;
-- расчётные сутки закрываются в DAY_CLOSE_HOUR (23:00): всё, что набежало
-  за сутки, нужно оплатить до этого времени. Стоянка, которая переходит
-  через 23:00, делится на две части, и каждая считается в свои сутки.
+- дальше цена зоны (3 сомони) за каждый начатый час;
+- кошелька в Неру нет: сумму за день нужно оплатить до PAY_DEADLINE_HOUR (23:00).
 """
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 FREE_MINUTES = 10
-PRICE_PER_HOUR = 3  # сомони
-DAY_CLOSE_HOUR = 23  # 23:00 — граница расчётных суток
+PRICE_PER_HOUR = 3  # сомони, если у зоны не указано иное
+OPENS_MIN = 7 * 60  # 07:00
+CLOSES_MIN = 22 * 60  # 22:00
+PAY_DEADLINE_HOUR = 23  # до 23:00 нужно оплатить сумму за день
 SAME_SPOT_METERS = 50
 
 
@@ -25,6 +27,24 @@ SAME_SPOT_METERS = 50
 class Spot:
     lat: float
     lon: float
+
+
+@dataclass(frozen=True)
+class Rate:
+    price_per_hour: int = PRICE_PER_HOUR
+    opens_min: int = OPENS_MIN
+    closes_min: int = CLOSES_MIN
+
+    def window(self, d: date) -> tuple[datetime, datetime]:
+        midnight = datetime(d.year, d.month, d.day)
+        return midnight + timedelta(minutes=self.opens_min), midnight + timedelta(minutes=self.closes_min)
+
+    def hours_text(self) -> str:
+        f = lambda m: f"{m // 60:02d}:{m % 60:02d}"
+        return f"{f(self.opens_min)}–{f(self.closes_min)}"
+
+
+DEFAULT_RATE = Rate()
 
 
 def distance_m(a: Spot, b: Spot) -> float:
@@ -37,59 +57,56 @@ def distance_m(a: Spot, b: Spot) -> float:
     return 2 * r * math.asin(math.sqrt(h))
 
 
-def billing_day(ts: datetime) -> datetime.date:
-    """Расчётные сутки: [23:00 вчера, 23:00 сегодня) относятся к «сегодня»."""
-    if ts.hour >= DAY_CLOSE_HOUR:
-        return (ts + timedelta(days=1)).date()
+def billing_day(ts: datetime) -> date:
     return ts.date()
 
 
-def day_deadline(day) -> datetime:
-    """Момент закрытия расчётных суток (до него нужно оплатить)."""
-    return datetime(day.year, day.month, day.day, DAY_CLOSE_HOUR)
+def pay_deadline(d: date) -> datetime:
+    return datetime(d.year, d.month, d.day, PAY_DEADLINE_HOUR)
 
 
 def is_unique_spot(spot: Spot, earlier_spots_today: list[Spot]) -> bool:
     return all(distance_m(spot, s) > SAME_SPOT_METERS for s in earlier_spots_today)
 
 
-def cost_for_minutes(minutes: float, free: bool) -> int:
-    """Стоимость одного отрезка стоянки внутри одних суток."""
-    billable = minutes - (FREE_MINUTES if free else 0)
-    if billable <= 0:
-        return 0
-    return math.ceil(billable / 60) * PRICE_PER_HOUR
+def first_paid_moment(start: datetime, rate: Rate = DEFAULT_RATE) -> datetime:
+    """Когда для машины, поставленной в start, начнётся платное время."""
+    opens, closes = rate.window(start.date())
+    if start < opens:
+        return opens
+    if start >= closes:
+        return rate.window(start.date() + timedelta(days=1))[0]
+    return start
 
 
-def split_by_days(start: datetime, end: datetime) -> list[tuple[datetime, datetime]]:
-    """Режет интервал по границам 23:00."""
-    parts = []
-    cur = start
-    while cur < end:
-        boundary = day_deadline(billing_day(cur))
-        nxt = min(end, boundary)
-        parts.append((cur, nxt))
-        cur = nxt
-    return parts
+def free_until(start: datetime, unique: bool, rate: Rate = DEFAULT_RATE) -> datetime | None:
+    if not unique:
+        return None
+    return first_paid_moment(start, rate) + timedelta(minutes=FREE_MINUTES)
 
 
 @dataclass
 class SessionCost:
     total: int
     per_day: dict  # date -> сомони
-    free_applied: bool
+    paid_minutes: int
 
 
-def session_cost(start: datetime, end: datetime, unique: bool) -> SessionCost:
-    """Стоимость одной стоянки. Бесплатные минуты — только в первом отрезке."""
+def session_cost(start: datetime, end: datetime, unique: bool, rate: Rate = DEFAULT_RATE) -> SessionCost:
     per_day: dict = {}
-    for i, (a, b) in enumerate(split_by_days(start, end)):
-        minutes = (b - a).total_seconds() / 60
-        c = cost_for_minutes(minutes, free=unique and i == 0)
-        day = billing_day(a)
-        per_day[day] = per_day.get(day, 0) + c
-    return SessionCost(sum(per_day.values()), per_day, unique)
-
-
-def free_until(start: datetime, unique: bool) -> datetime | None:
-    return start + timedelta(minutes=FREE_MINUTES) if unique else None
+    paid_total = 0
+    free_left = FREE_MINUTES if unique else 0
+    d = start.date()
+    while d <= end.date():
+        opens, closes = rate.window(d)
+        a, b = max(start, opens), min(end, closes)
+        if b > a:
+            minutes = (b - a).total_seconds() / 60
+            paid_total += minutes
+            used_free = min(free_left, minutes)
+            free_left -= used_free
+            billable = minutes - used_free
+            if billable > 0:
+                per_day[d] = math.ceil(billable / 60) * rate.price_per_hour
+        d += timedelta(days=1)
+    return SessionCost(sum(per_day.values()), per_day, int(paid_total))
