@@ -68,6 +68,21 @@
     #map-filters .dot { width: 10px; height: 10px; border-radius: 50%; }
     #map-filters select { padding: 5px 8px; border-radius: 12px; font-size: 16px; flex: 0 0 auto; }
     #map-hint { flex: 1 1 100%; font-size: 12px; color: var(--hint); padding: 0 6px 2px; }
+    #map-filters #find-btn { margin-left: auto; color: var(--text); background: var(--glass-strong); box-shadow: inset 0 1px 0 var(--glass-hi); }
+    #finder { position: absolute; z-index: 1500; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom));
+      max-height: 60%; display: flex; flex-direction: column; padding: 14px; }
+    #finder[hidden] { display: none; }
+    #finder .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    #finder .head b { font-size: 17px; }
+    #finder .controls { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    #finder .controls .seg { flex: 1; margin: 0; }
+    #finder .controls select { flex: 0 0 auto; padding: 8px 10px; }
+    #find-list { overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+    .frow { display: flex; justify-content: space-between; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+    .frow:first-child { border-top: 0; }
+    .frow .t { font-weight: 600; font-size: 14px; } .frow .m { font-size: 12px; color: var(--hint); }
+    .frow .p { text-align: right; white-space: nowrap; } .frow .p b { font-size: 17px; }
+    .frow .cheap { color: var(--good); font-size: 12px; } .frow .dear { color: var(--hint); font-size: 12px; }
     .pin { display: inline-block; white-space: nowrap; transform: translate(-50%, -50%); padding: 3px 7px; border-radius: 999px;
       font: 700 12px/1.2 -apple-system, system-ui, sans-serif; color: #fff; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
     .pin.fuel { background: #f47230; } .pin.fuel.noprice { width: 16px; height: 16px; padding: 0; }
@@ -157,6 +172,7 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 11h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
   </svg>
   <div id="err" class="glass"></div>
@@ -176,7 +192,20 @@
       <button type="button" data-layer="fuel"><span class="dot" style="background:#f47230"></span>АЗС</button>
       <button type="button" data-layer="ev"><span class="dot" style="background:#0a9d57"></span>Зарядки</button>
       <select id="map-fuel" aria-label="Топливо для цен"></select>
+      <button type="button" id="find-btn"><svg class="icon" style="width:16px;height:16px"><use href="#i-search"/></svg>Найти АЗС</button>
       <div id="map-hint"></div>
+    </div>
+    <div id="finder" class="glass" hidden>
+      <div class="head"><b>Найти АЗС</b><button class="del" id="finder-close" aria-label="Закрыть"><svg class="icon"><use href="#i-x"/></svg></button></div>
+      <div class="controls">
+        <select id="find-fuel" aria-label="Топливо"></select>
+        <div class="seg" role="group" aria-label="Сортировка">
+          <button type="button" data-sort="near">Ближайшие</button>
+          <button type="button" data-sort="cheap">Дешевле</button>
+        </div>
+      </div>
+      <div class="muted" id="find-note" style="margin-bottom:6px"></div>
+      <div id="find-list"></div>
     </div>
   </section>
 
@@ -274,7 +303,7 @@ document.querySelectorAll('#map-filters [data-layer]').forEach(b => b.addEventLi
 (() => {
   const sel = document.getElementById('map-fuel');
   sel.innerHTML = FUEL_KINDS.map(f => `<option ${f === mapFuel ? 'selected' : ''}>${f}</option>`).join('');
-  sel.addEventListener('change', () => { mapFuel = sel.value; drawStations(); applyFilter(); });
+  sel.addEventListener('change', () => { mapFuel = sel.value; drawStations(); applyFilter(); });  // drawStations обновит и поиск
 })();
 
 async function loadStations() {
@@ -291,16 +320,84 @@ function stationPopup(s) {
     <div style="opacity:.6;font-size:12px;margin-top:4px">Цены присылают пользователи бота при записи заправки</div>
     <button class="pbtn" onclick="fuelHere('${esc(s.id)}')">Заправился здесь</button>`;
 }
+const stationMarkers = {};
 function drawStations() {
   if (!stationData || !layers.fuel) return;
   layers.fuel.clearLayers();
   stationData.stations.forEach(s => {
     const p = s.prices[mapFuel];
     const html = p ? `<span class="pin fuel">${money(p.price)}</span>` : `<span class="pin fuel noprice"></span>`;
-    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: null }), title: s.name, zIndexOffset: p ? 500 : 0 })
+    stationMarkers[s.id] = L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', html, iconSize: null }), title: s.name, zIndexOffset: p ? 500 : 0 })
       .bindPopup(() => stationPopup(s), POPUP).addTo(layers.fuel);
   });
   updateHint();
+  if (!document.getElementById('finder').hidden) renderFinder();
+}
+
+// ---------------------------------------------------------------- поиск АЗС: топливо + ближайшие / дешевле
+let findSort = 'near';
+const kmTo = s => myPos ? Math.hypot(s.lat - myPos[0], (s.lon - myPos[1]) * Math.cos(myPos[0] * Math.PI / 180)) * 111.2 : null;
+function renderFinder() {
+  if (!stationData) return;
+  if (findSort === 'near' && !myPos) findSort = 'cheap';
+  document.querySelectorAll('#finder [data-sort]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.sort === findSort)));
+  const city = stationData.city_prices[mapFuel];
+  const list = stationData.stations.filter(s => s.fuels.includes(mapFuel)).map(s => ({ s, p: s.prices[mapFuel], d: kmTo(s) }));
+  list.sort(findSort === 'near'
+    ? (a, b) => a.d - b.d
+    : (a, b) => (a.p ? a.p.price : Infinity) - (b.p ? b.p.price : Infinity) || (a.d ?? 0) - (b.d ?? 0));
+  const priced = list.filter(x => x.p).length;
+  document.getElementById('find-note').textContent = [
+    `${mapFuel}: ${list.length} АЗС, с ценой — ${priced}`,
+    city ? `средняя ${money(city)} с/л` : '',
+    !myPos ? 'для «Ближайших» разрешите геопозицию' : '',
+  ].filter(Boolean).join(' · ');
+  document.getElementById('find-list').innerHTML = list.map(({ s, p, d }) => {
+    const diff = p && city ? Math.round((p.price - city) * 100) / 100 : null;
+    const cmp = diff == null || diff === 0 ? '' : diff < 0 ? `<div class="cheap">на ${money(-diff)} дешевле средней</div>` : `<div class="dear">на ${money(diff)} дороже</div>`;
+    return `<div class="frow" data-id="${esc(s.id)}">
+      <div><div class="t">${esc(s.brand)} · ${esc(s.name)}</div><div class="m">${d != null ? `${d.toLocaleString('ru-RU', { maximumFractionDigits: d < 10 ? 1 : 0 })} км · ` : ''}${esc(s.address)}</div></div>
+      <div class="p">${p ? `<b>${money(p.price)}</b> с/л<div class="m">${ago(p.day)}</div>${cmp}` : '<span class="m">нет цены</span>'}</div></div>`;
+  }).join('') || '<div class="muted">Нет АЗС с этим топливом</div>';
+  document.querySelectorAll('#find-list .frow').forEach(r => r.addEventListener('click', () => {
+    const st = stationData.stations.find(x => x.id === r.dataset.id);
+    document.getElementById('finder').hidden = true;
+    if (!mapFilter.fuel) { mapFilter.fuel = true; applyFilter(); }
+    map.setView([st.lat, st.lon], 16);
+    setTimeout(() => stationMarkers[st.id] && stationMarkers[st.id].openPopup(), 300);
+  }));
+}
+function openFinder() {
+  const sel = document.getElementById('find-fuel');
+  sel.innerHTML = FUEL_KINDS.map(f => `<option ${f === mapFuel ? 'selected' : ''}>${f}</option>`).join('');
+  document.getElementById('finder').hidden = false;
+  if (map) map.closePopup();
+  if (!myPos) locate(() => { findSort = 'near'; renderFinder(); });
+  loadStations().then(renderFinder);
+}
+document.getElementById('find-btn').addEventListener('click', openFinder);
+document.getElementById('finder-close').addEventListener('click', () => { document.getElementById('finder').hidden = true; });
+document.querySelectorAll('#finder [data-sort]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.sort === 'near' && !myPos) { locate(() => { findSort = 'near'; renderFinder(); }); notify('Разрешите доступ к геопозиции, чтобы искать ближайшие АЗС'); return; }
+  findSort = b.dataset.sort; renderFinder();
+}));
+document.getElementById('find-fuel').addEventListener('change', e => {
+  mapFuel = e.target.value; document.getElementById('map-fuel').value = mapFuel; drawStations(); applyFilter(); renderFinder();
+});
+
+// Геопозиция: в Mini App через LocationManager (Bot API 8.0+), иначе — браузерная.
+let meMarker = null;
+function locate(done) {
+  const got = (lat, lon) => {
+    myPos = [lat, lon];
+    if (map) { if (meMarker) meMarker.remove(); meMarker = L.circleMarker([lat, lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6df6', fillOpacity: 1 }).addTo(map); }
+    done && done();
+  };
+  if (tg && tg.LocationManager && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
+    tg.LocationManager.init(() => { if (tg.LocationManager.isLocationAvailable) tg.LocationManager.getLocation(l => l && got(l.latitude, l.longitude)); });
+  } else if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => got(p.coords.latitude, p.coords.longitude), () => {});
+  }
 }
 async function loadChargers() {
   try {
@@ -343,12 +440,7 @@ function initMap() {
   loadChargers();
   chargerTimer = setInterval(() => { if (document.getElementById('view-map').classList.contains('active') && mapFilter.ev) loadChargers(); }, 60000);
   applyFilter();
-  const showMe = (lat, lon) => { myPos = [lat, lon]; L.circleMarker([lat, lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#2f6df6', fillOpacity: 1 }).addTo(map); map.setView([lat, lon], 15); };
-  if (tg && tg.LocationManager && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0')) {
-    tg.LocationManager.init(() => { if (tg.LocationManager.isLocationAvailable) tg.LocationManager.getLocation(l => l && showMe(l.latitude, l.longitude)); });
-  } else if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(p => showMe(p.coords.latitude, p.coords.longitude), () => {});
-  }
+  locate(() => map.setView(myPos, 15));
   if (tg) tg.onEvent('viewportChanged', () => map.invalidateSize());
 }
 
@@ -634,7 +726,7 @@ function stationOptions() {
   const dist = s => myPos ? Math.hypot(s.lat - myPos[0], (s.lon - myPos[1]) * Math.cos(myPos[0] * Math.PI / 180)) * 111 : 0;
   const list = stationData.stations.slice().sort((a, b) => dist(a) - dist(b) || a.name.localeCompare(b.name));
   return '<option value="">АЗС — для цены на карте</option>' + list.map(s =>
-    `<option value="${esc(s.id)}" ${s.id === pendingStationId ? 'selected' : ''}>${esc(s.brand)} · ${esc(s.name)}${myPos ? ` · ${dist(s).toFixed(1)} км` : ''}</option>`).join('') +
+    `<option value="${esc(s.id)}" ${s.id === pendingStationId ? 'selected' : ''}>${esc(s.brand)} · ${esc(s.name)}${myPos ? ` · ${dist(s).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} км` : ''}</option>`).join('') +
     '<option value="other">Другая АЗС…</option>';
 }
 
