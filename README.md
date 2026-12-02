@@ -74,9 +74,9 @@ python scripts/update_zones.py
 - **Mini App** — полноценная HTML/CSS/JS-страница внутри Телеграма: карта,
   тема Телеграма, геопозиция, отправка данных боту. Страница `webapp/index.html`
   сама показывает галочками, что работает.
-- Mini App открывается только по **HTTPS**. Проще всего — GitHub Pages
-  (Settings → Pages → Deploy from branch → `main`, папка `/`), адрес:
-  `https://<пользователь>.github.io/NeruParking/webapp/`.
+- Mini App открывается только по **HTTPS**. Страницу отдаёт сам бот по адресу
+  `PUBLIC_URL/webapp/` (GitHub Pages не подходит: репозиторий приватный).
+  Этот адрес указать в @BotFather → `/setmenubutton`.
 
 ## Создание бота
 
@@ -93,7 +93,7 @@ python scripts/update_zones.py
    stop - Завершить стоянку
    test - Проверка HTML и Mini App
    ```
-6. После включения GitHub Pages: `/setmenubutton` → ссылка на Mini App
+6. Когда бот доступен по HTTPS: `/setmenubutton` → `PUBLIC_URL/webapp/`
    (кнопка «Карта» рядом с полем ввода).
 
 ## Запуск
@@ -101,7 +101,6 @@ python scripts/update_zones.py
 ```bash
 pip install -r requirements.txt
 export BOT_TOKEN=123:ABC
-export WEBAPP_URL=https://<user>.github.io/NeruParking/webapp/
 export PUBLIC_URL=https://<ваш-сервер>      # адрес, куда iPhone шлёт события
 python -m bot.app
 pytest                                       # тесты тарифа и зон
@@ -117,6 +116,7 @@ Fly.io; для пробы — `cloudflared tunnel --url http://localhost:8080`).
 1. ✅ Каркас: тариф, зоны, бот, API для Shortcuts, Mini App, тесты.
 2. ✅ Реальные зоны neru.tj (243), часы 07:00–22:00 и тариф из данных.
 3. ✅ Тариф сверен с официальными правилами neru.tj.
-4. ⏳ Создать бота, включить GitHub Pages, проверить Mini App на телефоне.
+4. ✅ Бот @NeruParkingBot создан, Mini App открывается в Телеграме.
+   ⏳ Проверить карту через туннель или сервер.
 5. ⏳ Настроить автоматизации Shortcuts, проверить точность GPS при отключении.
 6. ⏳ Развернуть сервер.

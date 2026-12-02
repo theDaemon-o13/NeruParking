@@ -10,6 +10,7 @@ import logging
 import os
 from datetime import datetime, timedelta
 from html import escape
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from aiogram import Bot, Dispatcher, F
@@ -48,8 +49,10 @@ TZ = ZoneInfo("Asia/Dushanbe")
 REMIND_BEFORE_DEADLINE = timedelta(hours=1)  # итог за день — в 22:00, когда платное время кончилось
 
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
-WEBAPP_URL = os.environ.get("WEBAPP_URL", "")  # https://<user>.github.io/<repo>/webapp/
-PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8080")
+ROOT = Path(__file__).resolve().parent.parent
+PUBLIC_URL = os.environ.get("PUBLIC_URL", "http://localhost:8080").rstrip("/")
+# Карту (Mini App) бот отдаёт сам: PUBLIC_URL/webapp/. Телеграм открывает её только по HTTPS.
+WEBAPP_URL = os.environ.get("WEBAPP_URL") or (f"{PUBLIC_URL}/webapp/" if PUBLIC_URL.startswith("https://") else "")
 PORT = int(os.environ.get("PORT", "8080"))
 
 log = logging.getLogger("parking")
@@ -311,13 +314,32 @@ def make_session() -> AiohttpSession:
     return session
 
 
-async def main():
-    logging.basicConfig(level=logging.INFO)
-    bot = Bot(BOT_TOKEN, session=make_session(), default=DefaultBotProperties(parse_mode="HTML"))
+def make_web_app(bot: Bot) -> web.Application:
     app = web.Application()
     app["bot"] = bot
     app.router.add_post("/api/event", api_event)
-    app.router.add_get("/health", lambda r: web.json_response({"ok": True}))
+
+    async def health(_):
+        return web.json_response({"ok": True})
+
+    async def webapp_redirect(_):
+        raise web.HTTPFound("/webapp/")
+
+    async def webapp_index(_):
+        return web.FileResponse(ROOT / "webapp" / "index.html")
+
+    app.router.add_get("/health", health)
+    app.router.add_get("/webapp", webapp_redirect)
+    app.router.add_get("/webapp/", webapp_index)
+    app.router.add_static("/webapp/", ROOT / "webapp")
+    app.router.add_static("/data/", ROOT / "data")
+    return app
+
+
+async def main():
+    logging.basicConfig(level=logging.INFO)
+    bot = Bot(BOT_TOKEN, session=make_session(), default=DefaultBotProperties(parse_mode="HTML"))
+    app = make_web_app(bot)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "0.0.0.0", PORT).start()
