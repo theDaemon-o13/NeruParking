@@ -145,8 +145,16 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
     s = store.open_session(chat_id)
     if not s:
         if not silent_prefix:
+            d = accounting.day_summary(store, zones, chat_id, tariff.billing_day(ts), ts)
+            text = (
+                f"Неоплаченных парковок нет."
+                if not d["due"]
+                # Не пишем «нет неоплаченных», если за сегодня ещё есть долг.
+                else f"Сейчас машина не на стоянке. За сегодня осталось оплатить "
+                     f"<b>{d['due']:g} сомони</b> до {d['deadline']}."
+            )
             await bot.send_message(
-                chat_id, f"Открытой стоянки нет. Нажмите «{BTN_PARK}», когда оставите машину.",
+                chat_id, f"{text}\nНажмите «{BTN_PARK}», когда оставите машину.",
                 reply_markup=main_keyboard(),
             )
         return
