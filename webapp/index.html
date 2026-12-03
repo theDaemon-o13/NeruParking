@@ -887,7 +887,7 @@ function drawSingleBars(id, values, labels, unit) {
 const params = new URLSearchParams(location.search);
 let start = 'cabinet';
 try { start = localStorage.getItem('tab') || 'cabinet'; } catch (e) {}
-if (params.get('screen') === 'fuel') { focusFuelOnce = true; openTab('car'); }
+if (params.get('screen') === 'fuel') { pendingStationId = params.get('station') || null; focusFuelOnce = true; openTab('car'); }
 else openTab(['map', 'car'].includes(start) ? start : 'cabinet');
 </script>
 </body>

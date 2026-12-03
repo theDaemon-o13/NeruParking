@@ -29,6 +29,18 @@ def load_stations(path: Path = STATIONS_PATH) -> list[dict]:
         return []
 
 
+NEAR_STATION_M = 80  # «вы на АЗС», если ближе (погрешность GPS + размер площадки)
+
+
+def nearest_station(lat: float, lon: float, stations: list[dict], limit_m: float = NEAR_STATION_M) -> dict | None:
+    from .tariff import Spot, distance_m
+
+    best = min(stations, key=lambda s: distance_m(Spot(lat, lon), Spot(s["lat"], s["lon"])), default=None)
+    if best and distance_m(Spot(lat, lon), Spot(best["lat"], best["lon"])) <= limit_m:
+        return best
+    return None
+
+
 def find_station(station_id: str, stations: list[dict]) -> dict | None:
     return next((s for s in stations if s["id"] == station_id), None)
 

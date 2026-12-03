@@ -82,3 +82,25 @@ def test_map_api_and_station_fuel():
             assert body["chargers"][0]["free"] == 1 and calls == [1]  # второй запрос — из кеша
 
     asyncio.run(run())
+
+
+def test_nearest_station():
+    assert stations.nearest_station(38.5502, 68.7302, ST)["id"] == "oriyo-1"  # ~30 м
+    assert stations.nearest_station(38.56, 68.73, ST) is None                  # ~1 км
+
+
+def test_park_near_station_asks_refuel(monkeypatch):
+    import bot.app as A
+    from tests.test_bot_messages import FakeBot
+    monkeypatch.setattr(A, "store", Storage(":memory:"))
+    monkeypatch.setattr(A, "fuel_stations", ST)
+    monkeypatch.setattr(A, "WEBAPP_URL", "https://x.example/webapp/")
+    sent = []
+
+    class Bot(FakeBot):
+        async def send_message(self, chat_id, text, **kw):
+            sent.append((text, kw.get("reply_markup")))
+
+    asyncio.run(A.handle_park(Bot(), 9, 38.5502, 68.7302, 10, NOW))
+    assert len(sent) == 1 and "Заправляетесь?" in sent[0][0]  # вне платной зоны — только вопрос
+    assert sent[0][1].inline_keyboard[0][0].web_app.url.endswith("?screen=fuel&station=oriyo-1")
