@@ -154,7 +154,8 @@ def car_report(store, chat_id: int, at: datetime) -> dict:
         "oil": oil_status(oil_logs, fuel_logs, settings, today),
         "fuel_logs": [
             {"id": r["id"], "day": r["ts"][:10], "time": r["ts"][11:16], "odometer": r["odometer"], "liters": r["liters"],
-             "price": r["price"], "total": r["total"], "fuel": r["fuel"], "full": bool(r["full"]), "station": r["station"]}
+             "price": r["price"], "total": r["total"], "fuel": r["fuel"], "full": bool(r["full"]), "station": r["station"],
+             "station_id": r["station_id"]}
             for r in reversed(fuel_logs[-15:])
         ],
         "oil_logs": [

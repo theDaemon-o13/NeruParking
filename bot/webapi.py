@@ -17,7 +17,7 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting, neru_pay, plates, vehicle
+from . import accounting, neru_pay, plates, stations, vehicle
 
 log = logging.getLogger("webapi")
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
@@ -154,10 +154,16 @@ async def add_fuel(request: web.Request):
         odometer = _num(d.get("odometer"), "пробег", 0, 3_000_000, False)
         fuel = str(d.get("fuel") or "").strip()[:20] or store.car_settings(chat_id)["fuel"]
         station = str(d.get("station") or "").strip()[:80]
+        station_id = str(d.get("station_id") or "")
+        known = stations.find_station(station_id, request.app["stations"]) if station_id else None
+        if station_id and not known:
+            raise ValueError("Неизвестная АЗС")
+        if known:
+            station = f"{known['brand']} · {known['name']}"
     except (ValueError, TypeError) as e:
         return _bad(e)
     store.add_fuel(chat_id, at, liters, price, total, fuel, bool(d.get("full")),
-                   int(odometer) if odometer is not None else None, station)
+                   int(odometer) if odometer is not None else None, station, station_id)
     store.save_car_settings(chat_id, fuel=fuel)
     return _car(store, chat_id, at)
 
@@ -244,11 +250,33 @@ async def pay_start(request: web.Request):
                         headers={"Cache-Control": "no-store"})
 
 
-def setup(app: web.Application, *, store, zones, bot_token: str, now, create_dc_form=None) -> None:
+# ---------------------------------------------------------------- карта: АЗС с ценами и зарядки (публично)
+
+async def map_stations(request: web.Request):
+    app = request.app
+    return web.json_response({"ok": True, **stations.map_stations(app["store"], app["stations"], app["now"]())},
+                             headers={"Cache-Control": "max-age=60"})
+
+
+async def map_chargers(request: web.Request):
+    try:
+        data = await request.app["chargers"].get()
+    except Exception:
+        log.exception("chargers")
+        return web.json_response({"ok": False, "error": "Данные о зарядках сейчас недоступны"}, status=502)
+    return web.json_response({"ok": True, **data}, headers={"Cache-Control": "max-age=30"})
+
+
+def setup(app: web.Application, *, store, zones, bot_token: str, now, create_dc_form=None,
+          station_list=None, chargers=None) -> None:
     global _SECRET
     _SECRET = bot_token
     app["store"], app["zones"], app["bot_token"], app["now"] = store, zones, bot_token, now
     app["create_dc_form"] = create_dc_form or neru_pay.create_dc_form
+    app["stations"] = station_list if station_list is not None else stations.load_stations()
+    app["chargers"] = chargers or stations.ChargerCache()
+    app.router.add_get("/api/map/stations", map_stations)
+    app.router.add_get("/api/map/chargers", map_chargers)
     app.router.add_get("/pay/start/{token}", pay_start)
     app.router.add_get("/api/app/report", get_report)
     app.router.add_post("/api/app/payments", add_payment)
