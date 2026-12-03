@@ -232,7 +232,9 @@ document.addEventListener('focusin', e => { if (isField(e.target)) document.body
 document.addEventListener('focusout', () => setTimeout(() => {
   if (!isField(document.activeElement)) document.body.classList.remove('typing');
 }, 50));
-const inTelegram = !!(tg && tg.initData);
+// Кнопки клавиатуры бота не передают initData — для них бот кладёт личный ключ в ссылку (?t=...)
+const appToken = new URLSearchParams(location.search).get('t') || '';
+const inTelegram = !!(tg && tg.initData) || !!appToken;
 const applyTheme = () => {
   const dark = tg && tg.colorScheme ? tg.colorScheme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -265,7 +267,7 @@ document.querySelectorAll('#tabbar button').forEach(b => b.addEventListener('cli
 
 // ---------------------------------------------------------------- карта
 // Слои: парковки (зоны neru), АЗС (Ориё + цены от пользователей), зарядки (neru, живой статус).
-const FUEL_KINDS = ['АИ-92', 'АИ-95', 'Z-100', 'ДТ', 'Пропан'];
+const FUEL_KINDS = ['АИ-92', 'G-92', 'ЭКО-93', 'АИ-95', 'G-95', 'АИ-98', 'Z-100', 'ДТ', 'Пропан'];
 const layers = {};
 let stationData = null, myPos = null, pendingStationId = null, chargerTimer = null;
 let mapFilter = { parking: true, fuel: true, ev: true }, mapFuel = 'АИ-92';
@@ -447,7 +449,7 @@ function initMap() {
 // ---------------------------------------------------------------- Кабинет
 async function api(method, path, body) {
   const r = await fetch(path, {
-    method, headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': tg ? tg.initData : '' },
+    method, headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': tg ? tg.initData : '', 'X-App-Token': appToken },
     body: body ? JSON.stringify(body) : undefined,
   });
   const data = await r.json().catch(() => ({}));

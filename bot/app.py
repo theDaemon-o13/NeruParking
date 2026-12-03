@@ -30,7 +30,7 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import accounting, neru_pay, plates, stations, tariff, vehicle, webapi
+from . import accounting, auth, neru_pay, plates, stations, tariff, vehicle, webapi
 from .storage import Storage
 from .zones import find_zone, load_zones
 
@@ -80,13 +80,22 @@ def map_link(lat: float, lon: float) -> str:
 BTN_PARK, BTN_LEAVE, BTN_CABINET, BTN_FUEL = "Припарковался", "Уехал", "Кабинет", "Заправился"
 
 
-def main_keyboard() -> ReplyKeyboardMarkup:
+def webapp_url(chat_id: int | None, **params) -> str:
+    """Ссылка на мини-приложение. Кнопки клавиатуры не получают initData от Телеграма,
+    поэтому в ссылку кладём личный подписанный ключ пользователя (t=...)."""
+    if chat_id is not None:
+        params["t"] = auth.make_app_token(BOT_TOKEN, chat_id)
+    query = "&".join(f"{k}={v}" for k, v in params.items())
+    return f"{WEBAPP_URL}?{query}" if query else WEBAPP_URL
+
+
+def main_keyboard(chat_id: int | None = None) -> ReplyKeyboardMarkup:
     """Постоянная клавиатура: работает на любом телефоне, без автоматизаций."""
     rows = [[KeyboardButton(text=BTN_PARK, request_location=True), KeyboardButton(text=BTN_LEAVE)]]
     if WEBAPP_URL:
         rows.append([
-            KeyboardButton(text=BTN_FUEL, web_app=WebAppInfo(url=f"{WEBAPP_URL}?screen=fuel")),
-            KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=WEBAPP_URL)),
+            KeyboardButton(text=BTN_FUEL, web_app=WebAppInfo(url=webapp_url(chat_id, screen="fuel"))),
+            KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=webapp_url(chat_id))),
         ])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True,
                                input_field_placeholder="Оставили машину? Нажмите «Припарковался»")
@@ -147,7 +156,7 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
             chat_id,
             f"Машина оставлена в {hm(ts)} <b>вне платных зон</b> — платить не нужно.\n"
             f"<a href='{map_link(lat, lon)}'>Место на карте</a>",
-            reply_markup=main_keyboard(),
+            reply_markup=main_keyboard(chat_id),
         )
         return
 
@@ -175,12 +184,12 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
         lines.append("На этом месте вы сегодня уже стояли — бесплатных минут нет.")
     lines.append(f"Сумму за день оплатите в Неру до {tariff.PAY_DEADLINE_HOUR}:00. Когда поедете — нажмите «{BTN_LEAVE}».")
     lines.append(f"<a href='{map_link(lat, lon)}'>Место на карте</a>")
-    await bot.send_message(chat_id, "\n".join(lines), reply_markup=main_keyboard())
+    await bot.send_message(chat_id, "\n".join(lines), reply_markup=main_keyboard(chat_id))
 
 
 async def ask_refuel(bot: Bot, chat_id: int, station: dict) -> None:
     """Машина остановилась у АЗС — предложить записать заправку с уже выбранной станцией."""
-    url = f"{WEBAPP_URL}?screen=fuel&station={station['id']}"
+    url = webapp_url(chat_id, screen="fuel", station=station["id"])
     await bot.send_message(
         chat_id,
         f"Вы на АЗС <b>{escape(station['brand'])} · {escape(station['name'])}</b>. Заправляетесь?\n"
@@ -205,7 +214,7 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
             )
             await bot.send_message(
                 chat_id, f"{text}\nНажмите «{BTN_PARK}», когда оставите машину.",
-                reply_markup=main_keyboard(),
+                reply_markup=main_keyboard(chat_id),
             )
         return
     start = datetime.fromisoformat(s["start_ts"])
@@ -222,7 +231,7 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
         f"Стоимость: <b>{cost.total} сомони</b>\n"
         f"{balance_line(chat_id, today, ts)}"
         + (f"\n{plate_line(chat_id)}" if due else ""),
-        reply_markup=pay_markup(chat_id, today, due) or main_keyboard(),
+        reply_markup=pay_markup(chat_id, today, due) or main_keyboard(chat_id),
     )
 
 
@@ -256,7 +265,7 @@ async def oil_reminders(bot: Bot, t: datetime) -> None:
             f"Последняя замена — {st['last_day'][8:10]}.{st['last_day'][5:7]}"
             + (f" на {st['last_km']} км" if st["last_km"] is not None else "")
             + f". После замены отметьте её в «{BTN_CABINET}» → «Авто».",
-            reply_markup=main_keyboard(),
+            reply_markup=main_keyboard(chat_id),
         )
 
 
@@ -320,7 +329,7 @@ async def cmd_start(m: Message):
         "<b>Необязательно: автоматически с iPhone</b>\n"
         f"Токен для «Команд»: <code>{token}</code>\n"
         f"Адрес: <code>{PUBLIC_URL}/api/event</code>",
-        reply_markup=main_keyboard(),
+        reply_markup=main_keyboard(m.chat.id),
     )
 
 
@@ -339,7 +348,7 @@ async def cmd_today(m: Message):
         + ("\n".join(lines) or "Стоянок нет")
         + f"\n\n{balance_line(m.chat.id, day, now())}"
         + (f"\n{plate_line(m.chat.id)}" if due else f"\nОтчёт за неделю — в «{BTN_CABINET}»."),
-        reply_markup=pay_markup(m.chat.id, day, due) or main_keyboard(),
+        reply_markup=pay_markup(m.chat.id, day, due) or main_keyboard(m.chat.id),
     )
 
 
@@ -365,7 +374,7 @@ async def on_paid(cq: CallbackQuery):
         await cq.message.edit_reply_markup(reply_markup=None)
         await cq.message.answer(
             f"Записал оплату <b>{amount:g} сомони</b> за {day:%d.%m}.\n{balance_line(chat_id, day, now())}",
-            reply_markup=main_keyboard(),
+            reply_markup=main_keyboard(chat_id),
         )
 
 
@@ -376,16 +385,16 @@ async def cmd_nomer(m: Message):
         cur = store.car_settings(m.chat.id)["plate"]
         await m.answer(
             (f"Сейчас: <code>{cur}</code>\n" if cur else "")
-            + "Чтобы указать госномер, отправьте: /nomer 0101AA01", reply_markup=main_keyboard())
+            + "Чтобы указать госномер, отправьте: /nomer 0101AA01", reply_markup=main_keyboard(m.chat.id))
         return
     try:
         plate = plates.normalize(arg[1])
     except ValueError as e:
-        await m.answer(str(e), reply_markup=main_keyboard())
+        await m.answer(str(e), reply_markup=main_keyboard(m.chat.id))
         return
     store.save_car_settings(m.chat.id, plate=plate)
     warn = "" if plates.is_standard(plate) else "\nФормат необычный — проверьте, что номер введён верно."
-    await m.answer(f"Госномер сохранён: <code>{plate}</code>{warn}", reply_markup=main_keyboard())
+    await m.answer(f"Госномер сохранён: <code>{plate}</code>{warn}", reply_markup=main_keyboard(m.chat.id))
 
 
 @dp.message(F.text == BTN_LEAVE)
@@ -397,7 +406,7 @@ async def on_leave_button(m: Message, bot: Bot):
 async def on_park_text(m: Message):
     # Бывает в Telegram Desktop: кнопка геопозиции там не работает и приходит просто текст.
     await m.answer("Не вижу геопозицию. На компьютере отправьте её через скрепку → «Геопозиция», "
-                   "на телефоне — кнопкой «Припарковался».", reply_markup=main_keyboard())
+                   "на телефоне — кнопкой «Припарковался».", reply_markup=main_keyboard(m.chat.id))
 
 
 @dp.message(F.location)
