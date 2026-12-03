@@ -17,7 +17,7 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting, neru_pay, plates, stations, vehicle
+from . import accounting, auth, neru_pay, plates, stations, vehicle
 
 log = logging.getLogger("webapi")
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
@@ -49,12 +49,16 @@ def validate_init_data(init_data: str, bot_token: str, now_ts: float | None = No
 def _ctx(request: web.Request):
     app = request.app
     user = validate_init_data(request.headers.get("X-Telegram-Init-Data", ""), app["bot_token"])
-    if user is None:
+    if user is not None:
+        chat_id = int(user["id"])  # в личном чате с ботом chat_id совпадает с id пользователя
+    else:
+        # Открыто кнопкой клавиатуры — initData нет, есть личный ключ из ссылки кнопки
+        chat_id = auth.read_app_token(app["bot_token"], request.headers.get("X-App-Token", ""))
+    if chat_id is None:
         raise web.HTTPUnauthorized(
             text=json.dumps({"ok": False, "error": "open from Telegram"}), content_type="application/json"
         )
-    # В личном чате с ботом chat_id совпадает с id пользователя.
-    return app["store"], app["zones"], int(user["id"]), app["now"]()
+    return app["store"], app["zones"], chat_id, app["now"]()
 
 
 _SECRET = ""  # токен бота: подпись ссылок «Оплатить» (ставится в setup)

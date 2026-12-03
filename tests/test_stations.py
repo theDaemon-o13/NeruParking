@@ -103,7 +103,8 @@ def test_park_near_station_asks_refuel(monkeypatch):
 
     asyncio.run(A.handle_park(Bot(), 9, 38.5502, 68.7302, 10, NOW))
     assert len(sent) == 1 and "Заправляетесь?" in sent[0][0]  # вне платной зоны — только вопрос
-    assert sent[0][1].inline_keyboard[0][0].web_app.url.endswith("?screen=fuel&station=oriyo-1")
+    url = sent[0][1].inline_keyboard[0][0].web_app.url
+    assert "screen=fuel" in url and "station=oriyo-1" in url and "t=" in url
 
 
 def test_gazprom_normalize():
