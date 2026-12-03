@@ -30,7 +30,7 @@ from aiogram.types import (
 )
 from aiohttp import web
 
-from . import accounting, neru_pay, plates, tariff, vehicle, webapi
+from . import accounting, neru_pay, plates, stations, tariff, vehicle, webapi
 from .storage import Storage
 from .zones import find_zone, load_zones
 
@@ -61,6 +61,7 @@ PORT = int(os.environ.get("PORT", "8080"))
 log = logging.getLogger("parking")
 store = Storage(os.environ.get("DB_PATH", "parking.db"))
 zones = load_zones()
+fuel_stations = stations.load_stations()
 dp = Dispatcher()
 
 
@@ -136,6 +137,11 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
 
     spot = tariff.Spot(lat, lon)
     zone = find_zone(spot, zones, accuracy)
+    station = stations.nearest_station(lat, lon, fuel_stations)
+    if station and WEBAPP_URL:
+        await ask_refuel(bot, chat_id, station)
+        if zone is None:
+            return  # на АЗС вне платной зоны — достаточно вопроса про заправку
     if zone is None:
         await bot.send_message(
             chat_id,
@@ -170,6 +176,19 @@ async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: 
     lines.append(f"Сумму за день оплатите в Неру до {tariff.PAY_DEADLINE_HOUR}:00. Когда поедете — нажмите «{BTN_LEAVE}».")
     lines.append(f"<a href='{map_link(lat, lon)}'>Место на карте</a>")
     await bot.send_message(chat_id, "\n".join(lines), reply_markup=main_keyboard())
+
+
+async def ask_refuel(bot: Bot, chat_id: int, station: dict) -> None:
+    """Машина остановилась у АЗС — предложить записать заправку с уже выбранной станцией."""
+    url = f"{WEBAPP_URL}?screen=fuel&station={station['id']}"
+    await bot.send_message(
+        chat_id,
+        f"Вы на АЗС <b>{escape(station['brand'])} · {escape(station['name'])}</b>. Заправляетесь?\n"
+        "Запишите литры, цену и пробег — посчитаю расход, а цена появится на карте для всех.",
+        reply_markup=InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="Записать заправку", web_app=WebAppInfo(url=url))],
+        ]),
+    )
 
 
 async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str = ""):
