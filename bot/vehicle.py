@@ -10,7 +10,7 @@ from __future__ import annotations
 import calendar
 from datetime import date, datetime, timedelta
 
-FUEL_TYPES = ["АИ-92", "АИ-95", "АИ-98", "Z-100", "ДТ", "Пропан", "Метан"]
+FUEL_TYPES = ["АИ-92", "G-92", "ЭКО-93", "АИ-95", "G-95", "АИ-98", "Z-100", "ДТ", "Пропан", "Метан"]
 OIL_SOON_KM = 500  # предупредить заранее
 OIL_SOON_DAYS = 30
 

@@ -104,3 +104,21 @@ def test_park_near_station_asks_refuel(monkeypatch):
     asyncio.run(A.handle_park(Bot(), 9, 38.5502, 68.7302, 10, NOW))
     assert len(sent) == 1 and "Заправляетесь?" in sent[0][0]  # вне платной зоны — только вопрос
     assert sent[0][1].inline_keyboard[0][0].web_app.url.endswith("?screen=fuel&station=oriyo-1")
+
+
+def test_gazprom_normalize():
+    import importlib.util, pathlib
+    spec = importlib.util.spec_from_file_location("us2", pathlib.Path("scripts/update_stations.py"))
+    us = importlib.util.module_from_spec(spec); spec.loader.exec_module(us)
+    raw = {"id": 1, "title": "Саидали Вализода 1,1", "pnpo": "1", "latitude": "38.55119", "longitude": "68.87453", "district": 1,
+           "oils": [{"title": "СУГ", "sort": 2}, {"title": "G92", "sort": 1}, {"title": "АИ95", "sort": 6}],
+           "services": [{"title": "WI-FI", "active": False}, {"title": "Наличие заправщиков", "active": True}]}
+    s = us.normalize_gpn(raw, {1: "Душанбе"})
+    assert s["id"] == "gpn-1" and s["fuels"] == ["G-92", "Пропан", "АИ-95"] and s["services"] == ["Наличие заправщиков"]
+    assert s["region"] == "Душанбе" and us.normalize_gpn({"id": 2, "latitude": "x"}, {}) is None
+
+
+def test_station_file_has_both_chains():
+    all_st = stations.load_stations()
+    brands = {s["brand"] for s in all_st}
+    assert {"Ориё", "Газпромнефть"} <= brands and len({s["id"] for s in all_st}) == len(all_st)
