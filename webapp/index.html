@@ -156,6 +156,7 @@
     .check { display: flex; align-items: center; gap: 8px; flex: 1 1 100%; font-size: 14px; }
     .check input { width: 20px; height: 20px; flex: none; accent-color: var(--accent); }
     .calc { flex: 1 1 100%; font-size: 13px; color: var(--hint); min-height: 18px; }
+    input.auto { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 12%, var(--field)); }
     .grid2 { width: 100%; }
     .grid2 td, .grid2 th { border-top: 1px solid var(--line); }
     .grid2 tr:first-child th { border-top: 0; }
@@ -821,11 +822,36 @@ function renderCar(car) {
 
   // литры × цена = сумма: считаем третье поле
   const L = document.getElementById('f-liters'), P = document.getElementById('f-price'), T = document.getElementById('f-total'), calc = document.getElementById('f-calc');
-  const upd = () => {
-    const l = +L.value, p = +P.value, t = +T.value;
-    calc.textContent = l && p && !t ? `Сумма: ${money(l * p)} сомони` : l && t && !p ? `Цена: ${money(t / l)} сомони/л` : p && t && !l ? `Литров: ${fmt1(t / p)}` : 'Заполните любые два поля — третье посчитается';
+  // Два последних поля, которые ввёл человек, — исходные; третье заполняется само.
+  // Если человек сам правит посчитанное поле, оно становится исходным, а пересчитывается другое.
+  const fields = { L, P, T }, NAMES = { L: 'литры', P: 'цена', T: 'сумма' };
+  let edited = [], autoKey = null;
+  const saved = {};  // значение, которое человек ввёл в поле до того, как его заменил пересчёт
+  const num = el => parseFloat(String(el.value).replace(',', '.')) || 0;
+  const round2 = x => Math.round(x * 100) / 100;
+  const upd = current => {
+    const src = edited.filter(k => k !== autoKey && num(fields[k]) > 0).slice(0, 2);
+    let target = src.length === 2 ? ['L', 'P', 'T'].find(k => !src.includes(k)) : null;
+    if (target === current) target = null;  // поле, которое человек сейчас стирает, не заполняем обратно
+    if (autoKey && autoKey !== target) {  // пересчёт больше не нужен — вернуть то, что человек вводил сам
+      fields[autoKey].value = saved[autoKey] || ''; fields[autoKey].classList.remove('auto');
+      delete saved[autoKey]; autoKey = null;
+    }
+    if (!target) { calc.textContent = 'Заполните любые два поля — третье посчитается'; return; }
+    const l = num(L), p = num(P), t = num(T);
+    const value = target === 'T' ? l * p : target === 'P' ? t / l : t / p;
+    if (!isFinite(value) || value <= 0) return;
+    if (autoKey !== target && fields[target].value) saved[target] = fields[target].value;
+    fields[target].value = round2(value);
+    fields[target].classList.add('auto');
+    autoKey = target;
+    calc.textContent = `Поле «${NAMES[target]}» посчитано автоматически`;
   };
-  [L, P, T].forEach(el => el.addEventListener('input', upd));
+  [['L', L], ['P', P], ['T', T]].forEach(([k, el]) => el.addEventListener('input', () => {
+    if (autoKey === k) { autoKey = null; el.classList.remove('auto'); delete saved[k]; }  // человек сам правит посчитанное поле
+    edited = [k, ...edited.filter(x => x !== k)];
+    upd(k);
+  }));
   document.getElementById('fuel-form').addEventListener('submit', async ev => {
     ev.preventDefault();
     try {
