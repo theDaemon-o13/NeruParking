@@ -68,6 +68,16 @@ CREATE TABLE IF NOT EXISTS car_settings (
     fuel                TEXT NOT NULL DEFAULT 'АИ-92',
     plate               TEXT NOT NULL DEFAULT ''   -- госномер, нормализованный (0101AA01)
 );
+CREATE TABLE IF NOT EXISTS loyalty_cards ( -- карты лояльности (кошелёк в Кабинете)
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    chat_id    INTEGER NOT NULL,
+    company    TEXT NOT NULL,
+    title      TEXT NOT NULL DEFAULT '',
+    number     TEXT NOT NULL DEFAULT '',
+    barcode    TEXT NOT NULL,
+    format     TEXT NOT NULL,
+    created_ts TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS notices (       -- разовые напоминания (масло и т. п.)
     chat_id INTEGER NOT NULL,
     key     TEXT NOT NULL,
@@ -261,6 +271,23 @@ class Storage:
         )
         self.db.commit()
         return cur
+
+    # --- карты лояльности ---
+    def add_card(self, chat_id: int, ts: datetime, company, title, number, barcode, format) -> int:
+        cur = self.db.execute(
+            "INSERT INTO loyalty_cards (chat_id, company, title, number, barcode, format, created_ts) VALUES (?,?,?,?,?,?,?)",
+            (chat_id, company, title, number, barcode, format, ts.isoformat()),
+        )
+        self.db.commit()
+        return cur.lastrowid
+
+    def cards(self, chat_id: int):
+        return self.db.execute("SELECT * FROM loyalty_cards WHERE chat_id=? ORDER BY id", (chat_id,)).fetchall()
+
+    def delete_card(self, chat_id: int, card_id: int) -> bool:
+        cur = self.db.execute("DELETE FROM loyalty_cards WHERE id=? AND chat_id=?", (card_id, chat_id))
+        self.db.commit()
+        return cur.rowcount > 0
 
     def notice_once(self, chat_id: int, key: str) -> bool:
         """True, если такого напоминания ещё не было (и помечает его отправленным)."""

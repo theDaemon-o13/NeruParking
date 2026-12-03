@@ -17,7 +17,7 @@ from urllib.parse import parse_qsl
 
 from aiohttp import web
 
-from . import accounting, auth, neru_pay, plates, stations, vehicle
+from . import accounting, auth, cards, neru_pay, plates, stations, vehicle
 
 log = logging.getLogger("webapi")
 MAX_INIT_DATA_AGE = 24 * 3600  # initData старше суток не принимаем
@@ -254,6 +254,44 @@ async def pay_start(request: web.Request):
                         headers={"Cache-Control": "no-store"})
 
 
+# ---------------------------------------------------------------- карты лояльности
+
+def _cards(store, chat_id):
+    return web.json_response({
+        "ok": True,
+        "cards": [cards.card_view(r) for r in store.cards(chat_id)],
+        "companies": [{"key": k, **v} for k, v in cards.COMPANIES.items()],
+    })
+
+
+async def get_cards(request: web.Request):
+    store, _, chat_id, _ = _ctx(request)
+    return _cards(store, chat_id)
+
+
+async def add_card(request: web.Request):
+    store, _, chat_id, at = _ctx(request)
+    try:
+        card = cards.validate(await request.json())
+        if len(store.cards(chat_id)) >= cards.MAX_CARDS:
+            raise ValueError(f"Не больше {cards.MAX_CARDS} карт")
+    except (ValueError, TypeError) as e:
+        return _bad(e)
+    store.add_card(chat_id, at, **card)
+    return _cards(store, chat_id)
+
+
+async def delete_card(request: web.Request):
+    store, _, chat_id, _ = _ctx(request)
+    try:
+        card_id = int(request.match_info["id"])
+    except ValueError:
+        raise web.HTTPNotFound()
+    if not store.delete_card(chat_id, card_id):
+        return web.json_response({"ok": False, "error": "Карта не найдена"}, status=404)
+    return _cards(store, chat_id)
+
+
 # ---------------------------------------------------------------- карта: АЗС с ценами и зарядки (публично)
 
 async def map_stations(request: web.Request):
@@ -289,4 +327,7 @@ def setup(app: web.Application, *, store, zones, bot_token: str, now, create_dc_
     app.router.add_post("/api/app/fuel", add_fuel)
     app.router.add_post("/api/app/oil", add_oil)
     app.router.add_post("/api/app/car/settings", save_settings)
+    app.router.add_get("/api/app/cards", get_cards)
+    app.router.add_post("/api/app/cards", add_card)
+    app.router.add_delete("/api/app/cards/{id}", delete_card)
     app.router.add_delete("/api/app/{kind}/{id}", delete_car_log)
