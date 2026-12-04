@@ -78,6 +78,7 @@ def map_link(lat: float, lon: float) -> str:
 
 
 BTN_PARK, BTN_LEAVE, BTN_CABINET, BTN_FUEL = "Припарковался", "Уехал", "Кабинет", "Заправился"
+BTN_CHARGE = "Зарядился"  # та же кнопка у электромобиля
 
 
 def webapp_url(chat_id: int | None, **params) -> str:
@@ -94,7 +95,8 @@ def main_keyboard(chat_id: int | None = None) -> ReplyKeyboardMarkup:
     rows = [[KeyboardButton(text=BTN_PARK, request_location=True), KeyboardButton(text=BTN_LEAVE)]]
     if WEBAPP_URL:
         rows.append([
-            KeyboardButton(text=BTN_FUEL, web_app=WebAppInfo(url=webapp_url(chat_id, screen="fuel"))),
+            KeyboardButton(text=BTN_CHARGE if chat_id is not None and is_ev(chat_id) else BTN_FUEL,
+                           web_app=WebAppInfo(url=webapp_url(chat_id, screen="fuel"))),
             KeyboardButton(text=BTN_CABINET, web_app=WebAppInfo(url=webapp_url(chat_id))),
         ])
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True, is_persistent=True,
@@ -140,17 +142,29 @@ def balance_line(chat_id: int, day, at: datetime) -> str:
     return line + " — всё оплачено" if d["charged"] else line
 
 
-async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: float, ts: datetime):
+def quiet_free(chat_id: int, auto: bool) -> bool:
+    """Молчать о бесплатной парковке: событие пришло от автоматизации, и пользователь выключил такие сообщения."""
+    return auto and not store.car_settings(chat_id).get("notify_free", 1)
+
+
+def is_ev(chat_id: int) -> bool:
+    return store.car_settings(chat_id).get("vehicle_type") == "ev"
+
+
+async def handle_park(bot: Bot, chat_id: int, lat: float, lon: float, accuracy: float, ts: datetime,
+                      auto: bool = False):
     if store.open_session(chat_id):
-        await handle_leave(bot, chat_id, ts, silent_prefix="Предыдущая стоянка закрыта автоматически.\n")
+        await handle_leave(bot, chat_id, ts, silent_prefix="Предыдущая стоянка закрыта автоматически.\n", auto=auto)
 
     spot = tariff.Spot(lat, lon)
     zone = find_zone(spot, zones, accuracy)
-    station = stations.nearest_station(lat, lon, fuel_stations)
+    station = None if is_ev(chat_id) else stations.nearest_station(lat, lon, fuel_stations)
     if station and WEBAPP_URL:
         await ask_refuel(bot, chat_id, station)
         if zone is None:
             return  # на АЗС вне платной зоны — достаточно вопроса про заправку
+    if zone is None and quiet_free(chat_id, auto):
+        return
     if zone is None:
         await bot.send_message(
             chat_id,
@@ -200,10 +214,10 @@ async def ask_refuel(bot: Bot, chat_id: int, station: dict) -> None:
     )
 
 
-async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str = ""):
+async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str = "", auto: bool = False):
     s = store.open_session(chat_id)
     if not s:
-        if not silent_prefix:
+        if not silent_prefix and not quiet_free(chat_id, auto):
             d = accounting.day_summary(store, zones, chat_id, tariff.billing_day(ts), ts)
             text = (
                 f"Неоплаченных парковок нет."
@@ -223,6 +237,8 @@ async def handle_leave(bot: Bot, chat_id: int, ts: datetime, silent_prefix: str 
     store.close_session(s["id"], chat_id, end, cost.total, cost.per_day)
     minutes = int((end - start).total_seconds() // 60)
     today = tariff.billing_day(ts)
+    if cost.total == 0 and quiet_free(chat_id, auto):
+        return  # стоянка оказалась бесплатной (10 минут, ночь) — по настройке не сообщаем
     due = accounting.day_summary(store, zones, chat_id, today, ts)["due"]
     await bot.send_message(
         chat_id,
@@ -246,6 +262,8 @@ def running_cost(s, at: datetime) -> int:
 async def oil_reminders(bot: Bot, t: datetime) -> None:
     """Один раз на каждую замену: «скоро» (≤500 км или ≤30 дней) и «пора»."""
     for chat_id in store.users():
+        if is_ev(chat_id):
+            continue  # у электромобиля нет моторного масла
         oil_logs = store.oil_logs(chat_id)
         if not oil_logs:
             continue
@@ -438,9 +456,9 @@ async def api_event(request: web.Request):
             lat, lon = _num(data["lat"]), _num(data["lon"])
         except (KeyError, ValueError):
             return web.json_response({"ok": False, "error": "lat/lon required"}, status=400)
-        await handle_park(bot, chat_id, lat, lon, _num(data.get("accuracy", 0) or 0), ts)
+        await handle_park(bot, chat_id, lat, lon, _num(data.get("accuracy", 0) or 0), ts, auto=True)
     elif event == "leave":
-        await handle_leave(bot, chat_id, ts)
+        await handle_leave(bot, chat_id, ts, auto=True)
     else:
         return web.json_response({"ok": False, "error": "event must be park|leave"}, status=400)
     return web.json_response({"ok": True})

@@ -156,7 +156,9 @@ async def add_fuel(request: web.Request):
         if not (liters and price and total):
             raise ValueError("Укажите два значения из трёх: литры, цена за литр, сумма")
         odometer = _num(d.get("odometer"), "пробег", 0, 3_000_000, False)
-        fuel = str(d.get("fuel") or "").strip()[:20] or store.car_settings(chat_id)["fuel"]
+        settings = store.car_settings(chat_id)
+        is_ev = settings.get("vehicle_type") == "ev"
+        fuel = vehicle.ELECTRIC if is_ev else (str(d.get("fuel") or "").strip()[:20] or settings["fuel"])
         station = str(d.get("station") or "").strip()[:80]
         station_id = str(d.get("station_id") or "")
         known = stations.find_station(station_id, request.app["stations"]) if station_id else None
@@ -168,7 +170,8 @@ async def add_fuel(request: web.Request):
         return _bad(e)
     store.add_fuel(chat_id, at, liters, price, total, fuel, bool(d.get("full")),
                    int(odometer) if odometer is not None else None, station, station_id)
-    store.save_car_settings(chat_id, fuel=fuel)
+    if not is_ev:
+        store.save_car_settings(chat_id, fuel=fuel)
     return _car(store, chat_id, at)
 
 
@@ -208,10 +211,15 @@ async def save_settings(request: web.Request):
         km = _num(d.get("oil_interval_km"), "интервал замены, км", 1000, 30000, False)
         months = _num(d.get("oil_interval_months"), "интервал замены, мес", 1, 36, False)
         plate = plates.normalize(d["plate"]) if d.get("plate") not in (None, "") else None
+        vtype = d.get("vehicle_type")
+        if vtype is not None and vtype not in vehicle.VEHICLE_TYPES:
+            raise ValueError("Тип машины: ice или ev")
+        notify_free = None if d.get("notify_free") is None else int(bool(d["notify_free"]))
     except (ValueError, TypeError) as e:
         return _bad(e)
     store.save_car_settings(chat_id, oil_interval_km=int(km) if km else None,
-                            oil_interval_months=int(months) if months else None, plate=plate)
+                            oil_interval_months=int(months) if months else None, plate=plate,
+                            vehicle_type=vtype, notify_free=notify_free)
     if d.get("report"):  # сохранили номер из Кабинета — вернуть отчёт Кабинета
         return web.json_response(_report(store, request.app["zones"], chat_id, at))
     return _car(store, chat_id, at)

@@ -314,7 +314,12 @@ const FUEL_KINDS = ['АИ-92', 'G-92', 'ЭКО-93', 'АИ-95', 'G-95', 'АИ-98'
 const layers = {};
 let stationData = null, myPos = null, pendingStationId = null, chargerTimer = null;
 let mapFilter = { parking: true, fuel: true, ev: true }, mapFuel = 'АИ-92';
-try { Object.assign(mapFilter, JSON.parse(localStorage.getItem('mapFilter') || '{}')); mapFuel = localStorage.getItem('mapFuel') || mapFuel; } catch (e) {}
+try {
+  const savedFilter = localStorage.getItem('mapFilter');
+  if (savedFilter) Object.assign(mapFilter, JSON.parse(savedFilter));
+  else if (localStorage.getItem('vehicle') === 'ev') mapFilter.fuel = false;  // электромобилю по умолчанию — зарядки, без АЗС
+  mapFuel = localStorage.getItem('mapFuel') || mapFuel;
+} catch (e) {}
 // Окна не прячутся под панелью фильтров сверху и вкладками снизу
 const POPUP = { maxWidth: 290, autoPanPaddingTopLeft: [12, 150], autoPanPaddingBottomRight: [12, 110] };
 const ago = iso => { const d = Math.round((Date.now() - new Date(iso + 'T12:00:00')) / 864e5); return d <= 0 ? 'сегодня' : d === 1 ? 'вчера' : `${d} дн. назад`; };
@@ -930,9 +935,11 @@ function renderCar(car) {
   lastCar = car;
   const c = car.consumption, sp = car.spend;
   const fuelOptions = car.fuel_types.map(f => `<option ${f === car.settings.fuel ? 'selected' : ''}>${f}</option>`).join('');
+  const ev = car.is_ev, U = car.unit, perU = ev ? 'с/кВт·ч' : 'с/л';
+  try { localStorage.setItem('vehicle', ev ? 'ev' : 'ice'); } catch (e) {}
   const consBody = c.avg_l_per_100 == null
     ? `<div class="muted">Расход появится после двух заправок до полного бака с указанным пробегом.</div>`
-    : `<div class="hero"><div><div class="muted">средний расход</div></div><div class="big">${fmt1(c.avg_l_per_100)} <small>л/100 км</small></div></div>
+    : `<div class="hero"><div><div class="muted">средний расход</div></div><div class="big">${fmt1(c.avg_l_per_100)} <small>${U}/100 км</small></div></div>
        <div class="stats" style="margin-top:12px">
          <div class="stat"><div class="v">${c.cost_per_km != null ? money(c.cost_per_km) : '—'}</div><div class="l">сомони за 1 км</div></div>
          <div class="stat"><div class="v">${car.last_price != null ? money(car.last_price) : '—'}</div><div class="l">последняя цена, с/л</div></div>
@@ -942,7 +949,7 @@ function renderCar(car) {
        ${c.segments.length >= 2 ? `<div id="cons-chart" style="position:relative;margin-top:14px"></div>` : ''}`;
   const row = (name, k) => `<tr><td>${name}</td><td>${money(sp.week[k])}</td><td>${money(sp.month[k])}</td></tr>`;
   const fuelHistory = car.fuel_logs.length ? `<ul class="list">${car.fuel_logs.map(f => `<li>
-      <span>${dmy(f.day)} · ${esc(f.fuel)} · ${fmt1(f.liters)} л${f.full ? ' · полный' : ''}${f.odometer != null ? `<br><span class="muted">${km(f.odometer)}${f.station ? ' · ' + esc(f.station) : ''}</span>` : ''}</span>
+      <span>${dmy(f.day)} · ${esc(f.fuel)} · ${fmt1(f.liters)} ${U}${f.full ? (ev ? ' · до 100%' : ' · полный') : ''}${f.odometer != null ? `<br><span class="muted">${km(f.odometer)}${f.station ? ' · ' + esc(f.station) : ''}</span>` : ''}</span>
       <span class="r">${money(f.total)} с<button class="del" aria-label="Удалить заправку" data-del-fuel="${f.id}">${icon('x')}</button></span></li>`).join('')}</ul>`
     : '<div class="muted">Заправок пока нет</div>';
   const oilHistory = car.oil_logs.length ? `<ul class="list">${car.oil_logs.map(o => `<li>
@@ -953,24 +960,41 @@ function renderCar(car) {
   box.classList.remove('muted');
   box.innerHTML = `
     <div class="card glass">
-      <h2>Записать заправку</h2>
+      <h2>Машина</h2>
+      <div class="seg" role="group" aria-label="Тип машины">
+        <button type="button" data-vtype="ice" aria-pressed="${!ev}">ДВС</button>
+        <button type="button" data-vtype="ev" aria-pressed="${ev}">Электромобиль</button>
+      </div>
+      <div class="muted" style="margin:-2px 0 8px">${ev ? 'Зарядки в кВт·ч, без масла, на карте — электрозарядки.' : 'Заправки в литрах, масло и напоминания о замене.'}
+        Кнопка в чате (${ev ? '«Зарядился»' : '«Заправился»'}) обновится со следующим сообщением бота или после /start.</div>
+      <label class="check" style="margin:4px 0 12px"><input id="notify-free" type="checkbox" ${car.settings.notify_free ? 'checked' : ''}>
+        <span>Сообщать о бесплатной парковке<br><span class="muted">Если выключить, автоматизация не будет присылать «вне платных зон», «неоплаченных нет» и бесплатные стоянки. Ответ на ваши нажатия кнопок остаётся.</span></span></label>
+      <form id="plate-car-form">
+        <input id="plate-car" type="text" autocapitalize="characters" value="${esc(car.settings.plate_pretty || '')}" placeholder="Госномер, напр. 0101 AA 01">
+        <button class="btn" type="submit">Сохранить госномер</button>
+      </form>
+      <div class="muted" style="margin-top:6px">Госномер нужен для оплаты парковки: номер подставится в форму Неру сам.</div>
+    </div>
+
+    <div class="card glass">
+      <h2>${ev ? 'Записать зарядку' : 'Записать заправку'}</h2>
       <form id="fuel-form">
-        <select id="f-fuel" aria-label="Топливо">${fuelOptions}</select>
-        <input id="f-liters" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Литры">
-        <input id="f-price" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Цена, с/л">
+        <select id="f-fuel" aria-label="Топливо" style="${ev ? 'display:none' : ''}">${fuelOptions}</select>
+        <input id="f-liters" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="${ev ? 'кВт·ч' : 'Литры'}">
+        <input id="f-price" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Цена, ${perU}">
         <input id="f-total" type="number" inputmode="decimal" step="0.01" min="0.1" placeholder="Сумма, сомони">
         <div class="calc" id="f-calc">Заполните любые два поля — третье посчитается</div>
         <input id="f-odo" type="number" inputmode="numeric" placeholder="Пробег, км" style="flex-basis:100%">
-        <select id="f-station-id" style="flex-basis:100%" aria-label="АЗС">${stationOptions()}</select>
+        <select id="f-station-id" style="flex-basis:100%;${ev ? 'display:none' : ''}" aria-label="АЗС">${stationOptions()}</select>
         <input id="f-station" type="text" maxlength="80" placeholder="Название АЗС" style="flex-basis:100%;display:none">
-        <div class="calc">${[car.odometer ? `Последний пробег: ${km(car.odometer)}` : 'Пробег по одометру нужен для расчёта расхода', car.last_price ? `прошлая цена ${money(car.last_price)} с/л` : ''].filter(Boolean).join(' · ')}</div>
-        <label class="check"><input id="f-full" type="checkbox" checked>Полный бак — нужен для расчёта расхода</label>
-        <button class="btn" type="submit">Записать заправку</button>
+        <div class="calc">${[car.odometer ? `Последний пробег: ${km(car.odometer)}` : 'Пробег по одометру нужен для расчёта расхода', car.last_price ? `прошлая цена ${money(car.last_price)} ${perU}` : ''].filter(Boolean).join(' · ')}</div>
+        <label class="check"><input id="f-full" type="checkbox" checked>${ev ? 'Заряжено до 100% — нужно для расчёта расхода' : 'Полный бак — нужен для расчёта расхода'}</label>
+        <button class="btn" type="submit">${ev ? 'Записать зарядку' : 'Записать заправку'}</button>
       </form>
     </div>
 
     <div class="card glass">
-      <h2>Расход топлива</h2>
+      <h2>${ev ? 'Расход энергии' : 'Расход топлива'}</h2>
       ${consBody}
     </div>
 
@@ -978,37 +1002,28 @@ function renderCar(car) {
       <h2>Расходы на машину</h2>
       <table class="grid2">
         <tr><th></th><th>7 дней</th><th>30 дней</th></tr>
-        ${row('Парковки', 'parking')}${row('Топливо', 'fuel')}${row('Масло', 'oil')}
+        ${row('Парковки', 'parking')}${row(ev ? 'Зарядка' : 'Топливо', 'fuel')}${ev ? '' : row('Масло', 'oil')}
         <tr><td><b>Итого</b></td><td><b>${money(sp.week.total)}</b></td><td><b>${money(sp.month.total)}</b></td></tr>
       </table>
-      <div class="muted" style="margin-top:6px">Залито за 30 дней: ${fmt1(sp.month.fuel_liters)} л</div>
+      <div class="muted" style="margin-top:6px">${ev ? 'Заряжено' : 'Залито'} за 30 дней: ${fmt1(sp.month.fuel_liters)} ${U}</div>
     </div>
 
-    <div class="card glass">
-      <h2>Машина</h2>
-      <form id="plate-car-form">
-        <input id="plate-car" type="text" autocapitalize="characters" value="${esc(car.settings.plate_pretty || '')}" placeholder="Госномер, напр. 0101 AA 01">
-        <button class="btn" type="submit">Сохранить госномер</button>
-      </form>
-      <div class="muted" style="margin-top:6px">Нужен для оплаты парковки: номер подставится в форму Неру сам.</div>
-    </div>
-
-    ${oilCard(car.oil)}
+    ${ev ? '' : oilCard(car.oil)}
 
     <div class="card glass">
-      <h2>Заправки</h2>
+      <h2>${ev ? 'Зарядки' : 'Заправки'}</h2>
       ${fuelHistory}
-      ${oilHistory ? `<h2 style="margin-top:16px">Масло</h2>${oilHistory}` : ''}
+      ${oilHistory && !ev ? `<h2 style="margin-top:16px">Масло</h2>${oilHistory}` : ''}
     </div>`;
 
-  if (c.segments.length >= 2) drawSingleBars('cons-chart', c.segments.map(s => s.l_per_100), c.segments.map(s => s.day.slice(8, 10) + '.' + s.day.slice(5, 7)), 'л/100 км');
+  if (c.segments.length >= 2) drawSingleBars('cons-chart', c.segments.map(s => s.l_per_100), c.segments.map(s => s.day.slice(8, 10) + '.' + s.day.slice(5, 7)), `${U}/100 км`);
 
   // АЗС: «другая» — ввести название; известная — подсказать цену, которую прислали другие
   const sid = document.getElementById('f-station-id'), sname = document.getElementById('f-station'), sfuel = document.getElementById('f-fuel');
   const stationHint = () => {
     sname.style.display = sid.value === 'other' ? '' : 'none';
     const st = stationData && stationData.stations.find(x => x.id === sid.value), pr = st && st.prices[sfuel.value];
-    document.getElementById('f-price').placeholder = pr ? `Цена, с/л (там ${money(pr.price)}, ${ago(pr.day)})` : 'Цена, с/л';
+    document.getElementById('f-price').placeholder = pr ? `Цена, ${perU} (там ${money(pr.price)}, ${ago(pr.day)})` : `Цена, ${perU}`;
   };
   sid.addEventListener('change', stationHint); sfuel.addEventListener('change', stationHint); stationHint();
   pendingStationId = null;
@@ -1055,6 +1070,17 @@ function renderCar(car) {
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     } catch (e) { notify(e.message); }
   });
+  document.querySelectorAll('[data-vtype]').forEach(b => b.addEventListener('click', async () => {
+    if ((b.dataset.vtype === 'ev') === car.is_ev) return;
+    try {
+      renderCar((await api('POST', '/api/app/car/settings', { vehicle_type: b.dataset.vtype })).car);
+      if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+    } catch (e) { notify(e.message); }
+  }));
+  document.getElementById('notify-free').addEventListener('change', async e => {
+    try { renderCar((await api('POST', '/api/app/car/settings', { notify_free: e.target.checked })).car); }
+    catch (err) { notify(err.message); }
+  });
   document.getElementById('plate-car-form').addEventListener('submit', async ev => {
     ev.preventDefault();
     try { renderCar((await api('POST', '/api/app/car/settings', { plate: document.getElementById('plate-car').value })).car);
@@ -1062,7 +1088,7 @@ function renderCar(car) {
     catch (e) { notify(e.message); }
   });
   document.querySelectorAll('.seg [data-kind]').forEach(b => b.addEventListener('click', () => { oilKind = b.dataset.kind; renderCar(lastCar); }));
-  document.getElementById('oil-form').addEventListener('submit', async ev => {
+  document.getElementById('oil-form')?.addEventListener('submit', async ev => {
     ev.preventDefault();
     const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
     try {
@@ -1070,7 +1096,7 @@ function renderCar(car) {
       if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
     } catch (e) { notify(e.message); }
   });
-  document.getElementById('oil-settings').addEventListener('submit', async ev => {
+  document.getElementById('oil-settings')?.addEventListener('submit', async ev => {
     ev.preventDefault();
     try { renderCar((await api('POST', '/api/app/car/settings', { oil_interval_km: document.getElementById('s-km').value, oil_interval_months: document.getElementById('s-months').value })).car); }
     catch (e) { notify(e.message); }
