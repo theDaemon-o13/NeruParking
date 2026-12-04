@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><script src="icons.js"></script><style>
+html,body{margin:0;width:640px;height:360px;overflow:hidden}
+body{background:#0a1433 url("../../../webapp/bg.jpg") center 80%/cover;font-family:"Inter Display",Inter,sans-serif;color:#fff}
+.dim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,25,.55),rgba(5,6,25,.1))}
+.panel{position:absolute;left:28px;top:34px;right:28px;bottom:34px;border-radius:30px;padding:30px 32px;
+  background:linear-gradient(160deg,rgba(255,255,255,.24),rgba(255,255,255,.07));
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1.5px solid rgba(255,255,255,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 20px 40px rgba(5,5,40,.35);display:flex;flex-direction:column;justify-content:center}
+.row{display:flex;align-items:center;gap:18px}
+.logo{width:74px;height:74px;border-radius:24px;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.5)}
+h1{margin:0;font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.sub{margin-top:8px;font-size:19px;opacity:.88}
+.chips{display:flex;gap:8px;margin-top:30px;flex-wrap:nowrap}
+.chip{display:flex;align-items:center;gap:7px;padding:9px 12px;border-radius:15px;font-size:16px;font-weight:600;white-space:nowrap;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
+</style></head><body><div class="dim"></div>
+<div class="panel">
+  <div class="row"><div class="logo" id="logo"></div><div><h1>Бортжурнал</h1><div class="sub">Ваша машина — в одном чате</div></div></div>
+  <div class="chips" id="chips"></div>
+  <div class="sub" style="margin-top:22px;font-size:15px;opacity:.75">Душанбе · расход топлива, напоминания и отчёты</div>
+</div>
+<script>
+document.getElementById('logo').innerHTML = icon('car', 54, 7);
+document.getElementById('chips').innerHTML = [['parking','Парковки'],['fuel','Заправки'],['drop','Масло'],['card','Карты']]
+  .map(([i,t]) => `<div class="chip">${icon(i, 21, 9)}${t}</div>`).join('');
+</script></body></html>

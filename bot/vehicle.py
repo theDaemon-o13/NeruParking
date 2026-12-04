@@ -11,6 +11,8 @@ import calendar
 from datetime import date, datetime, timedelta
 
 FUEL_TYPES = ["АИ-92", "G-92", "ЭКО-93", "АИ-95", "G-95", "АИ-98", "Z-100", "ДТ", "Пропан", "Метан"]
+ELECTRIC = "Электричество"  # у электромобиля «литры» — это кВт·ч, «полный бак» — заряд до 100 %
+VEHICLE_TYPES = ("ice", "ev")
 OIL_SOON_KM = 500  # предупредить заранее
 OIL_SOON_DAYS = 30
 
@@ -122,12 +124,15 @@ def spend(fuel_logs, oil_logs, first: date, last: date) -> dict:
 
 
 def car_report(store, chat_id: int, at: datetime) -> dict:
-    fuel_logs, oil_logs = store.fuel_logs(chat_id), store.oil_logs(chat_id)
+    all_fuel, oil_logs = store.fuel_logs(chat_id), store.oil_logs(chat_id)
     settings = store.car_settings(chat_id)
+    is_ev = settings.get("vehicle_type") == "ev"
+    # Электромобиль считаем по зарядкам, ДВС — по заправкам (если тип машины меняли, записи не смешиваются)
+    fuel_logs = [r for r in all_fuel if (r["fuel"] == ELECTRIC) == is_ev]
     today = at.date()
     cons = consumption(fuel_logs)
     mkm = monthly_km(fuel_logs, oil_logs)
-    price = last_price(fuel_logs, settings["fuel"]) or last_price(fuel_logs)
+    price = (last_price(fuel_logs, ELECTRIC) if is_ev else last_price(fuel_logs, settings["fuel"])) or last_price(fuel_logs)
     forecast = None
     if cons["avg_l_per_100"] and mkm and price:
         liters = cons["avg_l_per_100"] * mkm / 100
@@ -144,8 +149,11 @@ def car_report(store, chat_id: int, at: datetime) -> dict:
 
     from .plates import pretty
     return {
-        "settings": {**settings, "plate_pretty": pretty(settings.get("plate", ""))},
-        "fuel_types": FUEL_TYPES,
+        "settings": {**settings, "notify_free": bool(settings.get("notify_free", 1)),
+                     "plate_pretty": pretty(settings.get("plate", ""))},
+        "is_ev": is_ev,
+        "unit": "кВт·ч" if is_ev else "л",
+        "fuel_types": [ELECTRIC] if is_ev else FUEL_TYPES,
         "odometer": current_odometer(fuel_logs, oil_logs),
         "consumption": cons,
         "last_price": price,
